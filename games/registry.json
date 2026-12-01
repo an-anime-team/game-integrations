@@ -18,6 +18,10 @@
             "featured": true
         },
         {
+            "url": "http://127.0.0.1:8080/games/petit-planet/manifest.json",
+            "featured": true
+        },
+        {
             "url": "http://127.0.0.1:8080/games/arknights/manifest.json",
             "featured": true
         },
