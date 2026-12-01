@@ -3,6 +3,12 @@
     "title": "dwproton",
     "versions": [
         {
+            "name": "dwproton-11.0-18-x86_64",
+            "title": "dwproton 11.0-18",
+            "url": "https://git.dawn.wine/dawn-winery/dwproton/releases/download/dwproton-11.0-18/dwproton-11.0-18-x86_64.tar.xz",
+            "hash": "53ada93efa4f101c6e993b4873ec6cd3d69c54c50e2abe3c6e055f0ecbf58297"
+        },
+        {
             "name": "dwproton-11.0-17-x86_64",
             "title": "dwproton 11.0-17",
             "url": "https://git.dawn.wine/dawn-winery/dwproton/releases/download/dwproton-11.0-17/dwproton-11.0-17-x86_64.tar.xz",
