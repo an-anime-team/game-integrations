@@ -1,4 +1,4 @@
--- VotV integration v0.2.2
+-- VotV integration v0.3.0
 -- Copyright (C) 2025 - 2026  Nikita Podvirnyi <krypt0nn@dawn.wine>
 --
 -- This program is free software: you can redistribute it and/or modify
@@ -13,8 +13,6 @@
 --
 -- You should have received a copy of the GNU General Public License
 -- along with this program.  If not, see <https://www.gnu.org/licenses/>.
-
---!nocheck
 
 if not import then
     -- polyfill: old agl-runtime versions don't have `import` function
@@ -46,16 +44,16 @@ type Version = {
     url: string
 }
 
-local data_dir_path: string = path.persist_dir("voices_of_the_void")
+local DATA_DIR_PATH: string = path.persist_dir("voices_of_the_void")
 
-local game_dir_path: string     = path.join(data_dir_path, "game")
-local game_version_path: string = path.join(game_dir_path, ".version")
-local game_binary_path: string  = path.join(game_dir_path, "VotV.exe")
+local GAME_DIR_PATH: string     = path.join(DATA_DIR_PATH, "game")
+local GAME_VERSION_PATH: string = path.join(GAME_DIR_PATH, ".version")
+local GAME_BINARY_PATH: string  = path.join(GAME_DIR_PATH, "VotV.exe")
 
------------------------------ Game versions -----------------------------
+----------------------------- game versions -----------------------------
 
 -- Direct download links are taken from here: https://archive.org/details/votv-archive
--- The original archive seems to be out of date, so for now, the newer versions are taken from: https://archive.votv.dev/games/votv/
+-- The original archive seems to be out of date, so for now, the newer versions are taken from: https://archive.votv.dev/games/votv
 local function list_game_versions()
     return {
         { version = "a09n",        title = "Alpha 0.9.0-n",    url = "https://r2.votv.dev/archive/votv/090n.7z"},
@@ -81,11 +79,9 @@ local function get_game_version_info(version: string): Version?
         .find(function(info) return info.version == version end)
 end
 
------------------------------ Imports -----------------------------
+----------------------------- translations -----------------------------
 
 local __i18n = nil
-local __settings = nil
-local __components = nil
 
 local function i18n(...)
     if not __i18n then
@@ -95,7 +91,11 @@ local function i18n(...)
     return (__i18n)(...)
 end
 
-local function import_settings()
+----------------------------- settings -----------------------------
+
+local __settings = nil
+
+local function get_settings()
     if not __settings then
         local iter = import("iterable")
 
@@ -112,7 +112,10 @@ local function import_settings()
 
                                 values = iter(list_game_versions())
                                     .fold({}, function(values, info)
-                                        values[info.version] = info.title
+                                        table.insert(values, {
+                                            name = info.version,
+                                            title = info.title
+                                        })
 
                                         return values
                                     end),
@@ -129,34 +132,18 @@ local function import_settings()
     return __settings
 end
 
-local function import_components()
-    if not __components then
-        local settings = import_settings()
-
-        __components = import("components").components({
-            game = "voices_of_the_void",
-            settings = {
-                get_property = settings.get_property,
-                set_property = settings.set_property
-            }
-        })
-    end
-
-    return __components
-end
-
------------------------------ Game -----------------------------
+----------------------------- game installation -----------------------------
 
 local function get_game_version(): string?
-    if not fs.exists(game_version_path) then
+    if not fs.exists(GAME_VERSION_PATH) then
         return nil
     end
 
-    return str.from_bytes(fs.read_file(game_version_path):await())
+    return str.from_bytes(fs.read_file(GAME_VERSION_PATH):await())
 end
 
 local function set_game_version(version: string)
-    fs.write_file(game_version_path, str.to_bytes(version)):await()
+    fs.write_file(GAME_VERSION_PATH, str.to_bytes(version)):await()
 end
 
 local function is_game_installed(): boolean
@@ -166,42 +153,78 @@ local function is_game_installed(): boolean
         return false
     end
 
-    local settings = import_settings()
+    local settings = get_settings()
 
     return version == settings.get_property("game.version")
 end
 
------------------------------ Module -----------------------------
+----------------------------- integration -----------------------------
 
 return function()
+    local iter = import("iterable")
+
+    local settings = get_settings()
+
+    local lua_proton = import("lua-proton").proton({
+        prefix = {
+            name = "voices_of_the_void"
+        },
+
+        settings = {
+            get_property = settings.get_property,
+            set_property = settings.set_property
+        }
+    })
+
     return {
         game = {
             get_launch_info = function(variant: GameVariant)
+                -- Check if the game is installed.
                 if not is_game_installed() then
                     return nil
                 end
 
-                local components = import_components()
+                -- Check if lua-proton is ready to launch the game.
+                if not lua_proton.game.can_launch() then
+                    return nil
+                end
 
-                return components.game.wrap_launch_info({
-                    binary = game_binary_path
+                -- Prepare game launch info.
+                local launch_args = {}
+                local launch_env = {}
+
+                -- Try to obtain game launch info from the lua-proton library.
+                -- It will return nil if selected proton is not available.
+                local launch_info = lua_proton.game.wrap_launch_info({
+                    binary = GAME_BINARY_PATH,
+                    args = launch_args,
+                    env = launch_env
                 })
+
+                if not launch_info then
+                    return nil
+                end
+
+                -- Wrap game launch command with steam-run for NixOS hosts.
+                local nixos_wrapper = import("nixos-command-wrapper")
+
+                return nixos_wrapper(launch_info)
             end,
 
             get_actions_pipeline = function(variant: GameVariant)
-                local settings = import_settings()
-                local components = import_components()
+                -- Update proton version.
+                local proton_pipeline = lua_proton.game.get_actions_pipeline(variant)
 
-                local pipeline = components.game.get_actions_pipeline(variant)
-
-                if pipeline then
-                    return pipeline
+                if proton_pipeline then
+                    return proton_pipeline
                 end
 
+                -- Skip pipeline for installed game.
                 if is_game_installed() then
                     return nil
                 end
 
+                -- Otherwise figure out the game installation pipeline.
                 local selected_game_version = settings.get_property("game.version")
 
                 local info = get_game_version_info(selected_game_version)
@@ -220,14 +243,13 @@ return function()
                             title = i18n("delete_unused_game_files_title"),
 
                             before = function()
-                                return fs.exists(game_dir_path)
+                                return fs.exists(GAME_DIR_PATH)
                             end,
 
                             perform = function()
-                                fs.remove_dir(game_dir_path):await()
+                                fs.remove_dir(GAME_DIR_PATH):await()
                             end
-                        },
-
+                        } :: any,
                         {
                             title = i18n("download_game_files_title"),
 
@@ -261,14 +283,13 @@ return function()
                                 downloader.close(downloader_handle)
                             end
                         },
-
                         {
                             title = i18n("extract_game_files_title"),
 
                             perform = function(updater)
                                 local handle: number = archive.open(archive_path, "7z")
 
-                                archive.extract(handle, data_dir_path, function(current: number, total: number)
+                                archive.extract(handle, DATA_DIR_PATH, function(current: number, total: number)
                                     updater({
                                         current = current,
                                         total = total,
@@ -287,9 +308,9 @@ return function()
 
                                 archive.close(handle)
 
-                                fs.move(path.join(data_dir_path, info.version, "WindowsNoEditor"), game_dir_path):await()
+                                fs.move(path.join(DATA_DIR_PATH, info.version, "WindowsNoEditor"), GAME_DIR_PATH):await()
 
-                                fs.remove(path.join(data_dir_path, info.version)):await()
+                                fs.remove(path.join(DATA_DIR_PATH, info.version)):await()
                                 fs.remove(archive_path):await()
 
                                 set_game_version(info.version)
@@ -325,33 +346,25 @@ return function()
             set_enabled = function() end,
 
             uninstall = function(variant: GameVariant, component: string)
-                if component == "game" and fs.exists(data_dir_path) then
-                    fs.remove_dir(data_dir_path):await()
+                if component == "game" and fs.exists(DATA_DIR_PATH) then
+                    fs.remove_dir(DATA_DIR_PATH):await()
                 end
             end
         },
 
         settings = {
             get_layout = function(variant: GameVariant)
-                local iter = import("iterable")
-
-                local settings = import_settings()
-                local components = import_components()
-
-                return iter(settings.get_layout(variant))
-                    .chain(components.settings.get_layout())
+                return iter({})
+                    .chain(settings.get_layout(variant))
+                    .chain(lua_proton.settings.get_layout(variant))
                     .collect()
             end,
 
             get_property = function(name: string): any
-                local settings = import_settings()
-
                 return settings.get_property(name)
             end,
 
             set_property = function(name: string, value: any)
-                local settings = import_settings()
-
                 settings.set_property(name, value)
             end
         }
