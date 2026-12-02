@@ -5,7 +5,8 @@
         "title": "Honkai: Star Rail",
         "description": {
             "en": "Honkai: Star Rail is a space fantasy RPG. Hop aboard the Astral Express and experience the galaxy's infinite wonders filled with adventure and thrills.",
-            "ru": "Honkai: Star Rail - это космическая ролевая игра в жанре фэнтези. Садитесь на борт «Астрального экспресса» и отправляйтесь навстречу бесконечным чудесам галактики, полным приключений и опасностей."
+            "ru": "Honkai: Star Rail - это космическая ролевая игра в жанре фэнтези. Садитесь на борт «Астрального экспресса» и отправляйтесь навстречу бесконечным чудесам галактики, полным приключений и опасностей.",
+            "zh": "《崩坏：星穹铁道》是一款太空奇幻 RPG。登上星穹列车，在充满冒险与刺激的旅途中领略浩瀚银河的无限奇观。"
         },
         "developer": "HoYoverse",
         "publisher": "COGNOSPHERE",
@@ -31,7 +32,8 @@
         ],
         "agreement": {
             "en": "Current game integration has limited functionality and is released as an open beta. Follow integration development in the Dawn Winery's kitchen channel on Discord.",
-            "ru": "Текущая интеграция игры имеет ограниченный функционал и опубликована как открытая бета. Следите за новостями на Discord-сервере Dawn Winery в канале kitchen."
+            "ru": "Текущая интеграция игры имеет ограниченный функционал и опубликована как открытая бета. Следите за новостями на Discord-сервере Dawn Winery в канале kitchen.",
+            "zh": "当前游戏支持的功能有限，以公测形式发布。欢迎在 Discord 的“Dawn Winery's kitchen”频道关注该游戏支持的开发进展。"
         }
     },
     "package": {

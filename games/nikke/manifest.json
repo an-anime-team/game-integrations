@@ -3,7 +3,10 @@
     "game": {
         "name": "goddess_of_victory_nikke",
         "title": "GODDESS OF VICTORY: NIKKE",
-        "description": "\"NIKKE\"— warriors forged to reclaim a shattered world. In the aftermath of a devastating invasion, humanity has retreated underground, leaving the surface overrun by ruthless alien forces. The NIKKE, artificially created soldiers, are humanity's last hope. As their commander, you'll lead these battle-hardened warriors to the surface, uncovering ancient secrets, forgotten technologies, and the mysteries of the world that was lost. Every mission brings you closer to discovering the truth behind the invaders and the NIKKE themselves. Will you rise to reclaim the Earth and unlock the power that lies within these warriors?",
+        "description": {
+            "en": "\"NIKKE\"— warriors forged to reclaim a shattered world. In the aftermath of a devastating invasion, humanity has retreated underground, leaving the surface overrun by ruthless alien forces. The NIKKE, artificially created soldiers, are humanity's last hope. As their commander, you'll lead these battle-hardened warriors to the surface, uncovering ancient secrets, forgotten technologies, and the mysteries of the world that was lost. Every mission brings you closer to discovering the truth behind the invaders and the NIKKE themselves. Will you rise to reclaim the Earth and unlock the power that lies within these warriors?",
+            "zh": "“NIKKE”——为夺回破碎世界而生的战士。在毁灭性的入侵之后，人类退守地下，地表则被残忍的外星势力占据。作为人造士兵的 NIKKE 是人类最后的希望。身为她们的指挥官，你将带领这些身经百战的战士重返地表，揭开古老的秘密、被遗忘的技术，以及失落世界的真相。每一次任务都会让你更接近入侵者与 NIKKE 自身的真相。你能否挺身而出，夺回地球，并释放这些战士体内蕴藏的力量？"
+        },
         "developer": "Shift Up",
         "publisher": "Level Infinite",
         "images": {

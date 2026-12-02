@@ -5,7 +5,8 @@
         "title": "Example game",
         "description": {
             "en": "A blank game integration",
-            "ru": "Пример интеграции игры"
+            "ru": "Пример интеграции игры",
+            "zh": "一个空白的游戏支持示例"
         },
         "developer": "Example developer",
         "publisher": "Example publisher",

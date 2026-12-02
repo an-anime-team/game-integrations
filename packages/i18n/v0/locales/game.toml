@@ -6,6 +6,7 @@ ru = "Игра"
 it = "Gioco"
 es = "Juego"
 ja = "ゲーム"
+zh = "游戏"
 
 [game_version]
 en = "Game version"
@@ -13,6 +14,7 @@ ru = "Версия игры"
 it = "Versione del gioco"
 es = "Versión del juego"
 ja = "ゲームバージョン"
+zh = "游戏版本"
 
 [game_not_installed_title]
 en = "Game is not installed"
@@ -20,12 +22,14 @@ ru = "Игра не установлена"
 it = "Il gioco non è installato"
 es = "El juego no está instalado"
 ja = "ゲームがインストールされていません"
+zh = "游戏未安装"
 
 [game_outdated_title]
 en = "Game is outdated"
 ru = "Игра устарела"
 it = "Il gioco non è aggiornato"
 es = "El juego está desactualizado"
+zh = "游戏版本过旧"
 
 [install_game_title]
 en = "Install game"
@@ -33,6 +37,7 @@ ru = "Установить игру"
 it = "Installa il gioco"
 es = "Instalar el juego"
 ja = "ゲームをインストール"
+zh = "安装游戏"
 
 [update_game_title]
 en = "Update game"
@@ -40,101 +45,111 @@ ru = "Обновить игру"
 it = "Aggiorna il gioco"
 es = "Actualizar el juego"
 ja = "ゲームをアップデート"
+zh = "更新游戏"
 
 [delete_game_title]
 en = "Delete game"
 ru = "Удалить игру"
 it = "Elimina il gioco"
 es = "Eliminar el juego"
+zh = "删除游戏"
 
 [download_game_files_title]
 en = "Download game files"
 ru = "Загрузить файлы игры"
 it = "Scarica i file di gioco"
 es = "Descargar los archivos del juego"
+zh = "下载游戏文件"
 
 [download_missing_game_files_title]
 en = "Download missing game files"
 ru = "Загрузить отсутствующие файлы игры"
 it = "Scarica i file di gioco mancanti"
 es = "Descargar los archivos faltantes del juego"
+zh = "下载缺失的游戏文件"
 
 [extract_game_files_title]
 en = "Extract game files"
 ru = "Распаковать файлы игры"
 it = "Estrai i file di gioco"
 es = "Extraer los archivos del juego"
+zh = "解压游戏文件"
 
 [process_game_files_title]
 en = "Process game files"
 ru = "Обработать файлы игры"
 it = "Elabora i file di gioco"
 es = "Procesar los archivos del juego"
+zh = "处理游戏文件"
 
 [repair_game_files_title]
 en = "Repair game files"
 ru = "Исправить файлы игры"
 it = "Ripara i file di gioco"
 es = "Reparar los archivos del juego"
+zh = "修复游戏文件"
 
 [delete_game_files_title]
 en = "Delete game files"
 ru = "Удалить файлы игры"
 it = "Elimina i file di gioco"
 es = "Eliminar los archivos del juego"
+zh = "删除游戏文件"
 
 [delete_old_game_files_title]
 en = "Delete old game files"
 ru = "Удалить старые файлы игры"
 it = "Elimina i vecchi file di gioco"
 es = "Eliminar los archivos antiguos del juego"
+zh = "删除旧版游戏文件"
 
 [delete_unused_game_files_title]
 en = "Delete unused game files"
 ru = "Удалить неиспользуемые файлы игры"
 it = "Elimina i file di gioco inutilizzati"
 es = "Eliminar los archivos no usados del juego"
+zh = "删除未使用的游戏文件"
 
 # ------------------------ Editions ------------------------
 
 [global_game_edition_title]
 en = "Global"
 ru = "Глобальная"
-zh-cn = "国际"
 it = "Globale"
 es = "Global"
+zh = "国际"
 
 [china_game_edition_title]
 en = "China"
 ru = "Китай"
-zh-cn = "中国大陆"
 it = "Cina"
 es = "China"
+zh = "中国大陆"
 
 [taiwan_game_edition_title]
 en = "TW/HK/MO"
 ru = "Тайвань/Гонконг/Макао"
-zh-cn = "台湾/香港/澳门"
 it = "TW/HK/MO"
 es = "TW/HK/MO"
+zh = "台湾/香港/澳门"
 
 [japan_game_edition_title]
 en = "Japan"
 ru = "Япония"
-zh-cn = "日本"
 it = "Giappone"
 es = "Japón"
+zh = "日本"
 
 [korea_game_edition_title]
 en = "Korea"
 ru = "Корея"
-zh-cn = "韩国"
 it = "Corea"
 es = "Corea"
+zh = "韩国"
 
 [sea_game_edition_title]
 en = "Southeast Asia"
 ru = "Юго-восточная Азия"
-zh-cn = "东南亚"
 it = "Sud-est asiatico"
 es = "Sureste asiático"
+zh = "东南亚"

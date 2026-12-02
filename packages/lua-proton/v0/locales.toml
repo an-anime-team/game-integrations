@@ -2,68 +2,82 @@
 en = "Proton"
 ru = "Proton"
 ja = "Proton"
+zh = "Proton"
 
 [components_proton_prefix_title]
 en = "Proton prefix"
 ru = "Префикс Proton"
 ja = "Protonプレフィックス"
+zh = "Proton prefix"
 
 [components_proton_prefix_description]
 en = "Extracted Windows compatibility libraries and game related settings. Disable the checkbox and press 'Apply changes' button to delete it"
 ru = "Распакованные библиотеки совместимости с Windows и связанные с игрой настройки. Выключите переключатель и нажмите на кнопку 'Применить изменения' чтобы удалить их"
 ja = "展開済みのWindows互換用ライブラリとゲーム関連の設定。削除するには、チェックを外して'変更を適用'ボタンを押してください。"
+zh = "已解压的 Windows 兼容库和游戏相关设置。取消勾选并点击“应用更改”按钮即可删除。"
 
 [proton_prefix_size_title]
 en = "Prefix size"
 ru = "Размер префикса"
 ja = "プレフィックスのサイズ"
+zh = "Proton prefix 大小"
 
 [settings_group_proton_title]
 en = "Proton"
 ru = "Proton"
 ja = "Proton"
+zh = "Proton"
 
 [settings_proton_group_name_title]
 en = "Proton variant"
 ru = "Вариант Proton"
 ja = "Protonの種類"
+zh = "Proton 版本类型"
 
 [settings_proton_version_name_title]
 en = "Proton version"
 ru = "Версия Proton"
 ja = "Protonバージョン"
+zh = "Proton 版本"
 
 [umu_launcher_missing_python3]
 en = "umu-launcher requires python3 to run the game"
 ru = "umu-launcher требует python3 для запуска игры"
 ja = "umu-launcherがゲームを実行するにはpython3が必要です"
+zh = "umu-launcher 需要 python3 才能运行游戏"
 
 [update_proton_title]
 en = "Update Proton"
 ru = "Обновить Proton"
 ja = "Protonを更新"
+zh = "更新 Proton"
 
 [install_umu_launcher_title]
 en = "Install umu-launcher"
 ru = "Установить umu-launcher"
 ja = "umu-launcherのインストール"
+zh = "安装 umu-launcher"
 
 [download_proton_version_title]
 en = "Download {title}"
 ru = "Загрузить {title}"
 ja = "{title}のダウンロード"
+zh = "下载 {title}"
 
 [verify_proton_version_title]
 en = "Verify {title}"
 ru = "Проверить {title}"
 ja = "{title}の検証"
+zh = "校验 {title}"
 
 [extract_proton_version_title]
 en = "Extract {title}"
 ru = "Распаковать {title}"
 ja = "{title}の展開"
+zh = "解压 {title}"
 
 [create_proton_prefix_title]
 en = "Create Proton prefix"
 ru = "Создать префикс Proton"
 ja = "Protonプレフィックスの作成"
+zh = "创建 Proton prefix"

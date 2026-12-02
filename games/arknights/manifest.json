@@ -5,7 +5,8 @@
         "title": "Arknights",
         "description": {
             "en": "Arknights is a tower-defense RPG set in a dystopian sci-fi world ravaged by a deadly infection. You play as the \"Doctor,\" commanding a team of unique \"Operators\" to strategically defend against enemy waves on grid-based maps.",
-            "ru": "Arknights - это RPG в жанре tower-defence, действие которой происходит в антиутопичном научно-фантастическом мире, опустошённом смертельной инфекцией. Вы играете за \"Доктора\", командуя отрядом уникальных \"Операторов\", чтобы защищаться от волн врагов."
+            "ru": "Arknights - это RPG в жанре tower-defence, действие которой происходит в антиутопичном научно-фантастическом мире, опустошённом смертельной инфекцией. Вы играете за \"Доктора\", командуя отрядом уникальных \"Операторов\", чтобы защищаться от волн врагов.",
+            "zh": "《明日方舟》是一款塔防 RPG，故事发生在一个被致命感染摧残的反乌托邦科幻世界。你将扮演“博士”，指挥一支由各具特色的“干员”组成的队伍，在网格地图上排兵布阵，抵御一波波敌人。"
         },
         "developer": "Hypergryph",
         "publisher": {

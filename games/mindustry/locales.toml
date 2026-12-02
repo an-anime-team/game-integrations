@@ -3,43 +3,53 @@
 [nixos_steam_run_required]
 en = "steam-run is required to run the game on NixOS"
 ru = "Для запуска игры на NixOS требуется steam-run"
+zh = "在 NixOS 上运行游戏需要 steam-run"
 
 # Actions pipeline
 
 [install_jre]
 en = "Install JRE"
 ru = "Установить JRE"
+zh = "安装 JRE"
 
 [install_game]
 en = "Install game"
 ru = "Установить игру"
+zh = "安装游戏"
 
 [delete_old_jre]
 en = "Delete old Java Runtime Environment"
 ru = "Удалить старый Java Runtime Environment"
+zh = "删除旧版 Java 运行环境"
 
 [download_jre]
 en = "Download Java Runtime Environment"
 ru = "Загрузить Java Runtime Environment"
+zh = "下载 Java 运行环境"
 
 [extract_jre]
 en = "Extract Java Runtime Environment"
 ru = "Распаковать Java Runtime Environment"
+zh = "解压 Java 运行环境"
 
 [delete_old_game]
 en = "Delete old game files"
 ru = "Удалить старые файлы игры"
+zh = "删除旧版游戏文件"
 
 [download_game]
 en = "Download game"
 ru = "Загрузить игру"
+zh = "下载游戏"
 
 # Components
 
 [version]
 en = "Version"
 ru = "Версия"
+zh = "版本"
 
 [version_outdated]
 en = "Currently installed version is outdated"
 ru = "Текущая установленная версия устарела"
+zh = "当前安装的版本已过时"
