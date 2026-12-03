@@ -13,14 +13,15 @@
 
 ## Packages
 
-| # | Hash                         | Name                                                           |
-| - | ---------------------------- | -------------------------------------------------------------- |
-| 1 | `436jznvxxrw1hxlh0y8wrlf9aa` | [components/wine v0.1.3](packages/components/wine.luau)        |
-| 2 | `35wzr0zrac7pkrjcax27chjbxw` | [umu-launcher v0.2.2](packages/umu-launcher/umu-launcher.luau) |
-| 2 | `272gbggpb7qs4gr9sk0nz5bp57` | [umu-launcher v0.2.3](packages/umu-launcher/umu-launcher.luau) |
-| 3 | `1glir4gl6adxzgyhq3rfkc20vw` | [sophon-tools v0.2.7](packages/sophon-tools/sophon-tools.luau) |
-| 3 | `1hcij7xnayn2mydraxcvanmix1` | [sophon-tools v0.2.8](packages/sophon-tools/sophon-tools.luau) |
-| 3 | `3a7j8v492imw1fjn70na4pc3vj` | [sophon-tools v0.2.9](packages/sophon-tools/sophon-tools.luau) |
+| # | Hash                         | Name                                                            |
+| - | ---------------------------- | --------------------------------------------------------------- |
+| 1 | `436jznvxxrw1hxlh0y8wrlf9aa` | [components/wine v0.1.3](packages/components/wine.luau)         |
+| 2 | `35wzr0zrac7pkrjcax27chjbxw` | [umu-launcher v0.2.2](packages/umu-launcher/umu-launcher.luau)  |
+| 2 | `272gbggpb7qs4gr9sk0nz5bp57` | [umu-launcher v0.2.3](packages/umu-launcher/umu-launcher.luau)  |
+| 3 | `1glir4gl6adxzgyhq3rfkc20vw` | [sophon-tools v0.2.7](packages/sophon-tools/sophon-tools.luau)  |
+| 3 | `1hcij7xnayn2mydraxcvanmix1` | [sophon-tools v0.2.8](packages/sophon-tools/sophon-tools.luau)  |
+| 3 | `3a7j8v492imw1fjn70na4pc3vj` | [sophon-tools v0.2.9](packages/sophon-tools/sophon-tools.luau)  |
+| 3 | `51xag7qvnmchip2gkwvqjsm030` | [sophon-tools v0.2.10](packages/sophon-tools/sophon-tools.luau) |
 
 1. `components/wine` requires `process_api` to run downloaded wine binary
    to create wine prefix (`wine wineboot -u`).
