@@ -6,6 +6,7 @@ ru = "Окружение запуска игры"
 it = "Runtime di gioco"
 es = "Entorno de ejecución del juego"
 ja = "ゲームランナー"
+zh = "游戏运行环境"
 
 [update_game_runner_title]
 en = "Update game runner"
@@ -13,6 +14,7 @@ ru = "Обновить окружение запуска игры"
 it = "Aggiorna il runtime di gioco"
 es = "Actualizar el entorno de ejecución del juego"
 ja = "ゲームランナーを更新"
+zh = "更新游戏运行环境"
 
 # ------------------------ Wine ------------------------
 
@@ -22,6 +24,7 @@ ru = "Версия Wine"
 it = "Versione di Wine"
 es = "Versión de Wine"
 ja = "Wineのバージョン"
+zh = "Wine 版本"
 
 [available_wine_editions_title]
 en = "Available wine editions"
@@ -29,6 +32,7 @@ ru = "Доступные редакции Wine"
 it = "Edizioni di Wine disponibili"
 es = "Ediciones de Wine disponibles"
 ja = "利用可能なWineの種類"
+zh = "可用的 Wine 版本"
 
 [download_wine_title]
 en = "Download wine"
@@ -36,6 +40,7 @@ ru = "Загрузить Wine"
 it = "Scarica Wine"
 es = "Descargar Wine"
 ja = "Wineのダウンロード"
+zh = "下载 Wine"
 
 [extract_wine_title]
 en = "Extract wine"
@@ -43,6 +48,7 @@ ru = "Распаковать Wine"
 it = "Estrai Wine"
 es = "Extraer Wine"
 ja = "Wineの展開"
+zh = "解压 Wine"
 
 # ------------------------ Wine prefix ------------------------
 
@@ -52,6 +58,7 @@ ru = "Префикс Wine"
 it = "Prefisso Wine"
 es = "Prefijo de Wine"
 ja = "Wineプレフィックス"
+zh = "Wine prefix"
 
 [wine_prefix_name_title]
 en = "Wine prefix name"
@@ -59,6 +66,7 @@ ru = "Название префикса Wine"
 it = "Nome del prefisso Wine"
 es = "Nombre del prefijo de Wine"
 ja = "Wineプレフィックスの名前"
+zh = "Wine prefix 名称"
 
 [wine_prefix_name_description]
 en = "Name of the folder where the wine prefix will be installed. Games with the same prefix name will use the same prefix"
@@ -66,6 +74,7 @@ ru = "Название папки, в которой будет установл
 it = "Nome della cartella in cui verrà installato il prefisso Wine. I giochi con lo stesso nome del prefisso useranno lo stesso prefisso"
 es = "Nombre de la carpeta donde el prefijo de wine se instalará. Los juegos con el mismo nombre de prefijo usarán el mismo prefijo"
 ja = "Wineプレフィックスが設定されるフォルダの名前。同じ名前を設定すると、同じプレフィックスが使用されます。"
+zh = "用于存放 Wine prefix 的文件夹名称。名称相同的游戏会共用同一个 Wine prefix。"
 
 [available_dxvk_editions_title]
 en = "Available DXVK editions"
@@ -73,6 +82,7 @@ ru = "Доступные редакции DXVK"
 it = "Edizioni di DXVK disponibili"
 es = "Ediciones de DXVK disponibles"
 ja = "利用可能なDXVKの種類"
+zh = "可用的 DXVK 版本"
 
 [create_wine_prefix_title]
 en = "Create wine prefix"
@@ -80,6 +90,7 @@ ru = "Создать префикс Wine"
 it = "Crea prefisso Wine"
 es = "Crear prefijo de Wine"
 ja = "Wineプレフィックスの作成"
+zh = "创建 Wine prefix"
 
 # ------------------------ DXVK ------------------------
 
@@ -89,6 +100,7 @@ ru = "Версия DXVK"
 it = "Versione di DXVK"
 es = "Versión de DXVK"
 ja = "DXVKのバージョン"
+zh = "DXVK 版本"
 
 [download_dxvk_title]
 en = "Download DXVK"
@@ -96,6 +108,7 @@ ru = "Загрузить DXVK"
 it = "Scarica DXVK"
 es = "Descargar DXVK"
 ja = "DXVKのダウンロード"
+zh = "下载 DXVK"
 
 [extract_dxvk_title]
 en = "Extract DXVK"
@@ -103,6 +116,7 @@ ru = "Распаковать DXVK"
 it = "Estrai DXVK"
 es = "Extraer DXVK"
 ja = "DXVKの展開"
+zh = "解压 DXVK"
 
 [apply_dxvk_title]
 en = "Apply DXVK"
@@ -110,3 +124,4 @@ ru = "Применить DXVK"
 it = "Applica DXVK"
 es = "Aplicar DXVK"
 ja = "DXVKの適用"
+zh = "应用 DXVK"

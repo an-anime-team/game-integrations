@@ -2,73 +2,99 @@
 
 [edition_standard_title]
 en = "Standard"
-it = "Standard"
 ru = "Стандартная"
+it = "Standard"
+es = "Estándar"
+zh = "标准版"
 
 [edition_space_age_title]
 en = "Space Age"
-it = "Space Age"
 ru = "Космическая эра"
+it = "Space Age"
+es = "Space Age"
+zh = "太空时代"
 
 # Game launch info
 
 [nixos_steam_run_required]
 en = "steam-run is required to run the game on NixOS"
-it = "È richiesto steam-run per avviare il gioco su NixOS"
 ru = "Для запуска игры на NixOS требуется steam-run"
+it = "È richiesto steam-run per avviare il gioco su NixOS"
+es = "steam-run es necesario para ejecutar este juego en NixOS"
+zh = "在 NixOS 上运行游戏需要 steam-run"
 
 # Settings
 
 [game_account_credentials_title]
 en = "Account credentials"
-it = "Credenziali dell'account"
 ru = "Доступ к аккаунту"
+it = "Credenziali dell'account"
+es = "Credenciales de la cuenta"
+zh = "账号凭据"
 
 [game_account_credentials_description]
 en = "You need to enter your account credentials in order to install and launch the game"
-it = "È necessario inserire le credenziali dell'account per installare e avviare il gioco"
 ru = "Вы должны ввести информацию для доступа к вашему аккаунту для установки и запуска игры"
+it = "È necessario inserire le credenziali dell'account per installare e avviare il gioco"
+es = "Debes introducir las credenciales de tu cuenta para instalar y ejecutar el juego"
+zh = "安装和启动游戏需要输入账号凭据。"
 
 [game_account_credentials_username_title]
 en = "Account username"
-it = "Nome utente dell'account"
 ru = "Имя пользователя"
+it = "Nome utente dell'account"
+es = "Nombre de usuario de la cuenta"
+zh = "用户名"
 
 [game_account_credentials_token_title]
 en = "Account token"
-it = "Token dell'account"
 ru = "Токен доступа"
+it = "Token dell'account"
+es = "Token de la cuenta"
+zh = "账号令牌"
 
 [game_account_credentials_token_description]
 en = "You can get your account token at https://factorio.com/profile"
-it = "Puoi ottenere il token del tuo account su https://factorio.com/profile"
 ru = "Вы можете получить токен доступа к аккаунту на сайте: https://factorio.com/profile"
+it = "Puoi ottenere il token del tuo account su https://factorio.com/profile"
+es = "Puedes obtener el token de tu cuenta en https://factorio.com/profile"
+zh = "您可以在 https://factorio.com/profile 获取账号令牌。"
 
 # Components
 
 [component_edition_standard_title]
 en = "Standard game"
-it = "Gioco standard"
 ru = "Стандартная игра"
+it = "Gioco standard"
+es = "Juego estándar"
+zh = "标准版游戏"
 
 [component_edition_space_age_title]
 en = "Space Age game"
-it = "Gioco Space Age"
 ru = "Космическая эра"
+it = "Gioco Space Age"
+es = "Juego Space Age"
+zh = "太空时代游戏"
 
 # Credentials required message
 
 [credentials_required_message]
 en = "Account credentials are required to install and launch the game"
-it = "Le credenziali dell'account sono richieste per installare e avviare il gioco"
 ru = "Для установки и запуска игры требуется информация для доступа к аккаунту"
+it = "Le credenziali dell'account sono richieste per installare e avviare il gioco"
+es = "Las credenciales de la cuenta son necesarias para instalar y ejecutar el juego"
+zh = "安装和启动游戏需要账号凭据。"
 
 [credentials_username_required_message]
 en = "Account username is required to install and launch the game"
-it = "Il nome utente dell'account è richiesto per installare e avviare il gioco"
 ru = "Для установки и запуска игры требуется имя пользователя от аккаунта"
+it = "Il nome utente dell'account è richiesto per installare e avviare il gioco"
+es = "El nombre de usuario de la cuenta es necesario para instalar el juego"
+zh = "安装和启动游戏需要提供用户名。"
 
 [credentials_token_required_message]
 en = "Account token is required to install and launch the game"
-it = "Il token dell'account è richiesto per installare e avviare il gioco"
 ru = "Для установки и запуска игры требуется токен доступа к аккаунту"
+it = "Il token dell'account è richiesto per installare e avviare il gioco"
+es = "El token de la cuenta es necesario para instalar y ejecutar el juego"
+zh = "安装和启动游戏需要提供账号令牌。"

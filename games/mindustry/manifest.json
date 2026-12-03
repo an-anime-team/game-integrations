@@ -5,7 +5,8 @@
         "title": "Mindustry [local]",
         "description": {
             "en": "A sandbox tower-defense game. Create elaborate supply chains of conveyor belts to feed ammo into your turrets, produce materials to use for building, and defend your structures from waves of enemies.",
-            "ru": "Песочница в жанре tower-defense. Создавайте сложные цепочки поставок из конвейерных лент, чтобы подавать боеприпасы в турели, добывать ресурсы для строительства и защищать свои сооружения от волн врагов."
+            "ru": "Песочница в жанре tower-defense. Создавайте сложные цепочки поставок из конвейерных лент, чтобы подавать боеприпасы в турели, добывать ресурсы для строительства и защищать свои сооружения от волн врагов.",
+            "zh": "一款沙盒塔防游戏。搭建由传送带组成的复杂供应链，为炮塔输送弹药，生产建造所需的材料，并抵御一波波敌人的进攻，保卫你的建筑。"
         },
         "developer": "Anuken",
         "publisher": "Anuken",

@@ -5,7 +5,8 @@
         "title": "Honkai Impact 3rd [local]",
         "description": {
             "en": "WIP implementation used for testing",
-            "ru": "Реализация пакета, используемая для тестов"
+            "ru": "Реализация пакета, используемая для тестов",
+            "zh": "用于测试的开发中版本"
         },
         "developer": "HoYoverse",
         "publisher": "COGNOSPHERE",
