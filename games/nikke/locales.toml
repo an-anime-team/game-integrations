@@ -4,16 +4,19 @@
 en = "Launcher"
 ru = "Лаунчер"
 ja = "ランチャー"
+zh = "启动器"
 
 [settings_mangohud_title]
 en = "Enable MangoHud"
 ru = "Включить MangoHUD"
 ja = "MangoHudを有効にする"
+zh = "启用 MangoHud"
 
 [settings_command_wrapper_title]
 en = "Command wrapper"
 ru = "Команда запуска"
 ja = "起動コマンド"
+zh = "启动命令"
 
 # ---- Pipeline: NIKKE Installer ----
 
@@ -21,49 +24,61 @@ ja = "起動コマンド"
 en = "Download NIKKE Installer"
 ru = "Установка игры"
 ja = "NIKKEインストーラーをダウンロード"
+zh = "下载 NIKKE 安装程序"
 
 [download_installer_title]
 en = "Download installer"
 ru = "Загрузка установщика"
 ja = "インストーラーのダウンロード"
+zh = "下载安装程序"
 
 [run_installer_title]
 en = "Run installer"
 ru = "Запуск установщика"
 ja = "インストーラーの実行"
+zh = "运行安装程序"
 
 [installer_running]
 en = "Finish game installation via the running installer, then close it without launching the game"
 ru = "Завершите установку игры через запущенный установщик, затем закройте его не нажимая кнопку запуска игры"
 ja = "インストーラーからゲームのインストールを完了させ、その後ゲームを起動させずに閉じてください。"
+zh = "在安装程序中完成游戏安装，然后关闭它，不要启动游戏。"
 
 # ---- Tools ----
 
 [tool_winecfg_title]
 en = "Wine Configuration"
 ja = "Wineの設定"
+zh = "Wine 配置"
 
 [tool_winecfg_description]
 en = "Open winecfg to adjust Wine settings for NIKKE"
+zh = "打开 winecfg，调整 NIKKE 的 Wine 设置。"
 
 [tool_wineconsole_title]
 en = "Wine Console"
 ja = "Wineコンソール"
+zh = "Wine 控制台"
 
 [tool_wineconsole_description]
 en = "Open an interactive Wine console inside the prefix"
 ja = "プレフィックス内でWineコンソールを開きます"
+zh = "在当前 Wine prefix 中打开交互式控制台。"
 
 [tool_kill_wineserver_title]
 en = "Kill Wineserver"
 ja = "wineserverを強制終了する"
+zh = "强制结束 wineserver"
 
 [tool_kill_wineserver_description]
 en = "Send wineserver -k to immediately stop all Wine processes in the prefix"
 ja = "wineserver -kを実行して、プレフィックス内の全てのWineプロセスを強制終了します"
+zh = "执行 wineserver -k，立即结束当前 Wine prefix 中的所有 Wine 进程。"
 
 [tool_open_folder_title]
 en = "Open Integration Folder"
+zh = "打开游戏支持目录"
 
 [tool_open_folder_description]
 en = "Open the NIKKE integration folder in your file manager"
+zh = "在文件管理器中打开 NIKKE 的游戏支持目录。"

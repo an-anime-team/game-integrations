@@ -3,135 +3,168 @@
 [global_game_edition]
 en = "Global"
 ru = "Глобальная"
+zh = "国际"
 
 [bilibili_game_edition]
 en = "China (Bilibili)"
 ru = "Китай (Bilibili)"
+zh = "中国大陆（Bilibili）"
 
 [china_game_edition]
 en = "China"
 ru = "Китай"
+zh = "中国大陆"
 
 # ---- Settings ----
 
 [settings_launcher_title]
 en = "Launcher"
 ru = "Лаунчер"
+zh = "启动器"
 
 [settings_mangohud_title]
 en = "Enable MangoHud"
 ru = "Включить MangoHUD"
+zh = "启用 MangoHud"
 
 [settings_command_wrapper_title]
 en = "Command wrapper"
 ru = "Команда запуска"
+zh = "启动命令"
 
 [settings_runner_title]
 en = "Runner Settings"
 ru = "Настройки Proton"
+zh = "运行环境设置"
 
 [settings_proton_title]
 en = "Proton runner"
 ru = "Версия Proton"
+zh = "Proton 运行环境"
 
 [settings_proton_description]
 en = "Select the Proton build to use for running Neverness to Everness"
 ru = "Выберите сборку Proton, которая будет использоваться для запуска Neverness to Everness"
+zh = "选择用于运行《异环》的 Proton 版本。"
 
 # ---- Errors ----
 
 [umu_launcher_missing_python3]
 en = "umu-launcher requires python3 to run the game"
 ru = "umu-launcher требует python3 для запуска игры"
+zh = "umu-launcher 需要 python3 才能运行游戏"
 
 [umu_launcher_invalid_status]
 en = "umu-launcher returned invalid status"
 ru = "umu-launcher вернул неизвестный статус"
+zh = "umu-launcher 返回了无效状态"
 
 [proton_not_installed]
 en = "Proton needs to be installed. Click to install"
 ru = "Proton требует установки. Нажмите для установки"
+zh = "Proton 尚未安装，点击安装"
 
 [game_not_installed]
 en = "Game is not installed. Click to install"
 ru = "Игра не установлена. Нажмите для установки"
+zh = "游戏未安装，点击安装"
 
 [install_game]
 en = "Install Neverness to Everness"
 ru = "Установить Neverness to Everness"
+zh = "安装《异环》"
 
 # ---- Pipeline: umu-launcher ----
 
 [install_umu_title]
 en = "Install umu-launcher"
 ru = "Установка umu-launcher"
+zh = "安装 umu-launcher"
 
 [download_umu_title]
 en = "Download umu-launcher"
 ru = "Загрузка umu-launcher"
+zh = "下载 umu-launcher"
 
 [extract_umu_title]
 en = "Extract umu-launcher"
 ru = "Распаковка umu-launcher"
+zh = "解压 umu-launcher"
 
 # ---- Pipeline: Proton ----
 
 [install_proton_title]
 en = "Install proton"
 ru = "Установка Proton"
+zh = "安装 Proton"
 
 [download_proton_title]
 en = "Download proton"
 ru = "Загрузка Proton"
+zh = "下载 Proton"
 
 [extract_proton_title]
 en = "Extract proton"
 ru = "Распаковка Proton"
+zh = "解压 Proton"
 
 # ---- Pipeline: NTE Installer ----
 
 [download_nte_installer_title]
 en = "Download Neverness to Everness Installer"
 ru = "Установка игры"
+zh = "下载《异环》安装程序"
 
 [download_installer_title]
 en = "Download installer"
 ru = "Загрузка установщика"
+zh = "下载安装程序"
 
 [prepare_prefix_title]
 en = "Prepare Wine prefix"
 ru = "Подготовка префикса Wine"
+zh = "准备 Wine prefix"
 
 [run_installer_title]
 en = "Run installer"
 ru = "Запуск установщика"
+zh = "运行安装程序"
 
 [installer_running]
 en = "Finish game installation via the running installer, then close it without launching the game"
 ru = "Завершите установку игры через запущенный установщик, затем закройте его не нажимая кнопку запуска игры"
+zh = "在安装程序中完成游戏安装，然后关闭它，不要启动游戏。"
 
 # ---- Tools ----
 
 [tool_winecfg_title]
 en = "Wine Configuration"
+zh = "Wine 配置"
 
 [tool_winecfg_description]
 en = "Open winecfg to adjust Wine settings for Neverness to Everness"
+zh = "打开 winecfg，调整《异环》的 Wine 设置。"
 
 [tool_wineconsole_title]
 en = "Wine Console"
+zh = "Wine 控制台"
 
 [tool_wineconsole_description]
 en = "Open an interactive Wine console inside the prefix"
+zh = "在当前 Wine prefix 中打开交互式控制台。"
 
 [tool_kill_wineserver_title]
 en = "Kill Wineserver"
+zh = "强制结束 wineserver"
 
 [tool_kill_wineserver_description]
 en = "Send wineserver -k to immediately stop all Wine processes in the prefix"
+zh = "执行 wineserver -k，立即结束当前 Wine prefix 中的所有 Wine 进程。"
 
 [tool_open_folder_title]
 en = "Open Integration Folder"
+zh = "打开游戏支持目录"
 
 [tool_open_folder_description]
 en = "Open the Neverness to Everness integration folder in your file manager"
+zh = "在文件管理器中打开《异环》的游戏支持目录。"

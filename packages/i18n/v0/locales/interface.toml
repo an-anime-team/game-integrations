@@ -4,6 +4,7 @@ ru = "Загрузить"
 it = "Scarica"
 es = "Descargar"
 ja = "ダウンロード"
+zh = "下载"
 
 [install]
 en = "Install"
@@ -11,6 +12,7 @@ ru = "Установить"
 it = "Installa"
 es = "Instalar"
 ja = "インストール"
+zh = "安装"
 
 [update]
 en = "Update"
@@ -18,6 +20,7 @@ ru = "Обновить"
 it = "Aggiorna"
 es = "Actualizar"
 ja = "アップデート"
+zh = "更新"
 
 [extract]
 en = "Extract"
@@ -25,6 +28,7 @@ ru = "Распаковать"
 it = "Estrai"
 es = "Extraer"
 ja = "展開"
+zh = "解压"
 
 [process]
 en = "Process"
@@ -32,6 +36,7 @@ ru = "Обработать"
 it = "Elabora"
 es = "Procesar"
 ja = "プロセス"
+zh = "处理"
 
 [repair]
 en = "Repair"
@@ -39,6 +44,7 @@ ru = "Исправить"
 it = "Ripara"
 es = "Reparar"
 ja = "修復"
+zh = "修复"
 
 [delete]
 en = "Delete"
@@ -46,6 +52,7 @@ ru = "Удалить"
 it = "Elimina"
 es = "Eliminar"
 ja = "削除"
+zh = "删除"
 
 [version]
 en = "Version"
@@ -53,3 +60,4 @@ ru = "Версия"
 it = "Versione"
 es = "Versión"
 ja = "バージョン"
+zh = "版本"
