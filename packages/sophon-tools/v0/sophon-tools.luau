@@ -1,4 +1,4 @@
--- sophon-tools lua bindings v0.2.9
+-- sophon-tools lua bindings v0.2.10
 -- Copyright (C) 2026 Nikita Podvirnyi <krypt0nn@dawn.wine>
 --
 -- Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -42,9 +42,9 @@ if not import then
 end
 
 local DOWNLOAD_INFO = {
-    url = "https://git.dawn.wine/krypt0nn/sophon-tools/releases/download/v0.2.6/sophon-tools",
-    size = 7893072,
-    hash = "blake3:siaaxfbuafhsag6ek3rx6vsqahyajdhdcay6zm4ok4klxousb76a===="
+    url = "https://git.dawn.wine/krypt0nn/sophon-tools/releases/download/v0.2.7/sophon-tools",
+    size = 7827536,
+    hash = "blake3:2rrn6vhnljavyqejrmvvcxzbo3uw2noqpxt6ulbntzb7g3zz3ria===="
 }
 
 local DATA_DIR: string = path.persist_dir("sophon-tools")
