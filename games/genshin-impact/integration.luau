@@ -1,4 +1,4 @@
--- GI integration v0.1.0
+-- GI integration v0.1.1
 -- Copyright (C) 2026  Nikita Podvirnyi <krypt0nn@dawn.wine>
 --
 -- This program is free software: you can redistribute it and/or modify
@@ -13,25 +13,6 @@
 --
 -- You should have received a copy of the GNU General Public License
 -- along with this program.  If not, see <https://www.gnu.org/licenses/>.
-
-if not import then
-    -- polyfill: old agl-runtime versions don't have `import` function
-    function import(name: string)
-        local resource = load(name)
-
-        if resource.format ~= "package" then
-            return resource.value
-        end
-
-        local outputs = {}
-
-        for name, value in pairs(resource.value) do
-            outputs[name] = value.value
-        end
-
-        return outputs
-    end
-end
 
 local DATA_DIR: string = path.persist_dir("genshin_impact")
 
@@ -769,6 +750,27 @@ return function()
                 }
             end,
 
+            set_sandbox_info = function(sandbox)
+                if sandbox.data_dir then
+                    DATA_DIR = sandbox.data_dir
+
+                    GAME_DIR = {
+                        global = path.join(DATA_DIR, "global_game_files"),
+                        china = path.join(DATA_DIR, "china_game_files")
+                    }
+
+                    GAME_BINARY = {
+                        global = path.join(GAME_DIR["global"], "GenshinImpact.exe"),
+                        china = path.join(GAME_DIR["china"], "YuanShen.exe")
+                    }
+
+                    GAME_VERSION_PATH = {
+                        global = path.join(GAME_DIR["global"], ".version"),
+                        china = path.join(GAME_DIR["china"], ".version")
+                    }
+                end
+            end,
+
             get_launch_info = function(variant: GameVariant)
                 variant.edition = variant.edition or "global" :: GameEdition
 
@@ -829,7 +831,12 @@ return function()
 
                 -- Prepare game launch info.
                 local launch_args = {}
-                local launch_env = {}
+
+                local launch_env = {
+                    -- Fake XDG variables for umu-run and proton fixes.
+                    XDG_DATA_HOME  = path.join(DATA_DIR, "data"),
+                    XDG_CACHE_HOME = path.join(DATA_DIR, "cache")
+                }
 
                 if settings.get_property("game.timeout_fix") == true then
                     launch_env["WINE_ENABLE_TIMEOUT_FIX"] = "1"
