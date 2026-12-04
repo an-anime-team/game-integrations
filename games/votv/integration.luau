@@ -1,4 +1,4 @@
--- VotV integration v0.3.0
+-- VotV integration v0.3.1
 -- Copyright (C) 2025 - 2026  Nikita Podvirnyi <krypt0nn@dawn.wine>
 --
 -- This program is free software: you can redistribute it and/or modify
@@ -13,25 +13,6 @@
 --
 -- You should have received a copy of the GNU General Public License
 -- along with this program.  If not, see <https://www.gnu.org/licenses/>.
-
-if not import then
-    -- polyfill: old agl-runtime versions don't have `import` function
-    function import(name: string)
-        local resource = load(name)
-
-        if resource.format ~= "package" then
-            return resource.value
-        end
-
-        local outputs = {}
-
-        for name, value in pairs(resource.value) do
-            outputs[name] = value.value
-        end
-
-        return outputs
-    end
-end
 
 type GameVariant = {
     platform: string,
@@ -49,6 +30,8 @@ local DATA_DIR_PATH: string = path.persist_dir("voices_of_the_void")
 local GAME_DIR_PATH: string     = path.join(DATA_DIR_PATH, "game")
 local GAME_VERSION_PATH: string = path.join(GAME_DIR_PATH, ".version")
 local GAME_BINARY_PATH: string  = path.join(GAME_DIR_PATH, "VotV.exe")
+
+local LEGACY_DATA_DIR_PATH = clone(DATA_DIR_PATH)
 
 ----------------------------- game versions -----------------------------
 
@@ -178,6 +161,16 @@ return function()
 
     return {
         game = {
+            set_sandbox_info = function(sandbox)
+                if sandbox.data_dir then
+                    DATA_DIR_PATH = sandbox.data_dir
+
+                    GAME_DIR_PATH     = path.join(sandbox.data_dir, "game")
+                    GAME_VERSION_PATH = path.join(GAME_DIR_PATH, ".version")
+                    GAME_BINARY_PATH  = path.join(GAME_DIR_PATH, "VotV.exe")
+                end
+            end,
+
             get_launch_info = function(variant: GameVariant)
                 -- Check if the game is installed.
                 if not is_game_installed() then
@@ -191,7 +184,12 @@ return function()
 
                 -- Prepare game launch info.
                 local launch_args = {}
-                local launch_env = {}
+
+                local launch_env = {
+                    -- Fake XDG variables for umu-run and proton fixes.
+                    XDG_DATA_HOME  = path.join(DATA_DIR_PATH, "data"),
+                    XDG_CACHE_HOME = path.join(DATA_DIR_PATH, "cache")
+                }
 
                 -- Try to obtain game launch info from the lua-proton library.
                 -- It will return nil if selected proton is not available.
@@ -217,6 +215,30 @@ return function()
 
                 if proton_pipeline then
                     return proton_pipeline
+                end
+
+                -- Migrate legacy game dir.
+                if DATA_DIR_PATH ~= LEGACY_DATA_DIR_PATH
+                    and fs.exists(path.join(LEGACY_DATA_DIR_PATH, "game"))
+                then
+                    return {
+                        title = "Migrate installation",
+                        pipeline = {{
+                            title = "Move legacy installation",
+                            perform = function()
+                                -- If we don't have game dir yet, then move it.
+                                if not fs.exists(GAME_DIR_PATH) then
+                                    fs.move(
+                                        path.join(LEGACY_DATA_DIR_PATH, "game"),
+                                        GAME_DIR_PATH
+                                    )
+                                end
+
+                                -- Delete legacy data dir.
+                                fs.remove_dir(LEGACY_DATA_DIR_PATH)
+                            end
+                        }}
+                    }
                 end
 
                 -- Skip pipeline for installed game.
@@ -267,12 +289,9 @@ return function()
                                             total = total,
 
                                             format = function()
-                                                local current = current / 1000 / 1000 / 1000
-                                                local total = total / 1000 / 1000 / 1000
-
                                                 return i18n("downloading_progress_gb", {
-                                                    current = math.floor(current * 100) / 100,
-                                                    total = math.floor(total * 100) / 100
+                                                    current = string.format("%.2f", current / 1024 / 1024 / 1024),
+                                                    total = string.format("%.2f", total / 1024 / 1024 / 1024)
                                                 })
                                             end
                                         })
@@ -295,12 +314,9 @@ return function()
                                         total = total,
 
                                         format = function()
-                                            local current = current / 1000 / 1000 / 1000
-                                            local total = total / 1000 / 1000 / 1000
-
                                             return i18n("extracting_progress_gb", {
-                                                current = math.floor(current * 100) / 100,
-                                                total = math.floor(total * 100) / 100
+                                                current = string.format("%.2f", current / 1024 / 1024 / 1024),
+                                                total = string.format("%.2f", total / 1024 / 1024 / 1024)
                                             })
                                         end
                                     })
