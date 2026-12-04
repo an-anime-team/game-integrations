@@ -1,6 +1,6 @@
--- Mindustry integration v1.0.3
--- Copyright (C) 2026  Dylan Donnell <greenicedtea@tutanota.com>,
---                     Nikita Podvirnyi <krypt0nn@dawn.wine>
+-- Mindustry integration v1.1.0
+-- Copyright (C) 2026  Nikita Podvirnyi <krypt0nn@dawn.wine>
+--                     Dylan Donnell <greenicedtea@tutanota.com>
 --
 -- This program is free software: you can redistribute it and/or modify
 -- it under the terms of the GNU General Public License as published by
@@ -15,41 +15,22 @@
 -- You should have received a copy of the GNU General Public License
 -- along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
---!nocheck
-
-if not import then
-    -- polyfill: old agl-runtime versions don't have `import` function
-    function import(name: string)
-        local resource = load(name)
-
-        if resource.format ~= "package" then
-            return resource.value
-        end
-
-        local outputs = {}
-
-        for name, value in pairs(resource.value) do
-            outputs[name] = value.value
-        end
-
-        return outputs
-    end
-end
-
 type GameVariant = {
     platform: string,
     edition: string
 }
 
-local data_dir_path: string = path.persist_dir("mindustry")
+local DATA_DIR_PATH: string = path.persist_dir("mindustry")
 
-local jre_dir_path: string = path.join(data_dir_path, "jre")
-local jre_binary_path: string = path.join(jre_dir_path, "bin", "java")
-local jre_version_path: string = path.join(data_dir_path, ".version")
+local JRE_DIR_PATH: string = path.join(DATA_DIR_PATH, "jre")
+local JRE_BINARY_PATH: string = path.join(JRE_DIR_PATH, "bin", "java")
+local JRE_VERSION_PATH: string = path.join(JRE_DIR_PATH, ".version")
 
-local game_dir_path: string = path.join(data_dir_path, "game")
-local game_jar_path: string = path.join(game_dir_path, "Mindustry.jar")
-local game_version_path: string = path.join(game_dir_path, ".version")
+local GAME_DIR_PATH: string = path.join(DATA_DIR_PATH, "game")
+local GAME_JAR_PATH: string = path.join(GAME_DIR_PATH, "Mindustry.jar")
+local GAME_VERSION_PATH: string = path.join(GAME_DIR_PATH, ".version")
+
+local LEGACY_DATA_DIR_PATH: string = clone(DATA_DIR_PATH)
 
 ----------------------------- Imports -----------------------------
 
@@ -81,7 +62,7 @@ type RemoteJreInfo = {
 }
 
 -- Read JRE info from the integration's versions.json file
-local function get_remote_jre_info(): JreInfo
+local function get_remote_jre_info(): RemoteJreInfo
     if not __versions then
         local versions_src = import("versions-src")
 
@@ -98,22 +79,22 @@ end
 
 -- Read currently installed JRE version, or nil if JRE is not installed
 local function get_current_jre_version(): string | nil
-    if not fs.exists(jre_version_path) then
+    if not fs.exists(JRE_VERSION_PATH) then
         return nil
     end
 
-    local version = fs.read_file(jre_version_path):await()
+    local version = fs.read_file(JRE_VERSION_PATH):await()
 
     return str.from_bytes(version)
 end
 
 -- Write version string to the JRE version file
 local function set_current_jre_version(version: string)
-    if not fs.exists(jre_dir_path) then
-        fs.create_dir(jre_dir_path):await()
+    if not fs.exists(JRE_DIR_PATH) then
+        fs.create_dir(JRE_DIR_PATH):await()
     end
 
-    fs.write_file(jre_version_path, version):await()
+    fs.write_file(JRE_VERSION_PATH, version):await()
 end
 
 type RemoteGameInfo = {
@@ -145,22 +126,22 @@ end
 
 -- Read currently installed game version, or nil if game is not installed
 local function get_current_game_version(): string | nil
-    if not fs.exists(game_version_path) then
+    if not fs.exists(GAME_VERSION_PATH) then
         return nil
     end
 
-    local version = fs.read_file(game_version_path):await()
+    local version = fs.read_file(GAME_VERSION_PATH):await()
 
     return str.from_bytes(version)
 end
 
 -- Write version string to the game version file
 local function set_current_game_version(version: string)
-    if not fs.exists(game_dir_path) then
-        fs.create_dir(game_dir_path):await()
+    if not fs.exists(GAME_DIR_PATH) then
+        fs.create_dir(GAME_DIR_PATH):await()
     end
 
-    fs.write_file(game_version_path, version):await()
+    fs.write_file(GAME_VERSION_PATH, version):await()
 end
 
 ----------------------------- Settings -----------------------------
@@ -256,6 +237,20 @@ return function()
 
     return {
         game = {
+            set_sandbox_info = function(sandbox)
+                if sandbox.data_dir then
+                    DATA_DIR_PATH = sandbox.data_dir
+
+                    JRE_DIR_PATH = path.join(DATA_DIR_PATH, "jre")
+                    JRE_BINARY_PATH = path.join(JRE_DIR_PATH, "bin", "java")
+                    JRE_VERSION_PATH = path.join(JRE_DIR_PATH, ".version")
+
+                    GAME_DIR_PATH = path.join(DATA_DIR_PATH, "game")
+                    GAME_JAR_PATH = path.join(GAME_DIR_PATH, "Mindustry.jar")
+                    GAME_VERSION_PATH = path.join(GAME_DIR_PATH, ".version")
+                end
+            end,
+
             get_launch_info = function(variant: GameVariant)
                 if not get_current_jre_version()
                     or not is_latest_game_version_installed()
@@ -263,38 +258,56 @@ return function()
                     return nil
                 end
 
-                -- Normal systems
-                if not __is_nixos then
-                    return {
-                        binary = jre_binary_path,
-                        args = { "-jar", game_jar_path }
+                -- Wrap game launch command with steam-run for NixOS hosts.
+                local nixos_wrapper = import("nixos-command-wrapper")
+
+                return nixos_wrapper({
+                    binary = JRE_BINARY_PATH,
+                    args = { "-jar", GAME_JAR_PATH },
+                    env = {
+                        -- Fake XDG variable for game saves.
+                        XDG_DATA_HOME  = path.join(DATA_DIR_PATH, "data"),
+                        XDG_CACHE_HOME = path.join(DATA_DIR_PATH, "cache")
                     }
-
-                -- Mental disorder
-                --
-                -- NixOS can't load some libraries which are extracted from the
-                -- Mindustry's jar file, so we have to wrap it with steam-run
-                -- which somehow fixes the problem
-                else
-                    if not __has_steam_run then
-                        portal.toast({
-                            message = i18n("nixos_steam_run_required")
-                        })
-
-                        return nil
-                    end
-
-                    return {
-                        binary = "steam-run",
-                        args = { jre_binary_path, "-jar", game_jar_path }
-                    }
-                end
+                })
             end,
 
-            get_actions_pipeline = function(variant: GameVariant)
+            get_actions_pipeline = function(variant: GameVariant): {any}?
                 -- Store update info in these variables
-                local jre_update_info: RemoteJreInfo | nil = nil
-                local game_update_info: RemoteGameInfo | nil = nil
+                local jre_update_info: RemoteJreInfo? = nil
+                local game_update_info: RemoteGameInfo? = nil
+
+                -- Migrate legacy game dir.
+                if DATA_DIR_PATH ~= LEGACY_DATA_DIR_PATH
+                    and fs.exists(path.join(LEGACY_DATA_DIR_PATH, "game"))
+                then
+                    return {
+                        title = "Migrate installation",
+                        pipeline = {{
+                            title = "Move legacy installation",
+                            perform = function()
+                                -- If we don't have jre dir yet, then move it.
+                                if not fs.exists(JRE_DIR_PATH) then
+                                    fs.move(
+                                        path.join(LEGACY_DATA_DIR_PATH, "jre"),
+                                        JRE_DIR_PATH
+                                    ):await()
+                                end
+
+                                -- If we don't have game dir yet, then move it.
+                                if not fs.exists(GAME_DIR_PATH) then
+                                    fs.move(
+                                        path.join(LEGACY_DATA_DIR_PATH, "game"),
+                                        GAME_DIR_PATH
+                                    ):await()
+                                end
+
+                                -- Delete legacy data dir.
+                                fs.remove_dir(LEGACY_DATA_DIR_PATH):await()
+                            end
+                        }}
+                    }
+                end
 
                 -- Load remote JRE info and compare it with the currently
                 -- installed one
@@ -319,7 +332,7 @@ return function()
                 end
 
                 -- Otherwise prepare a pipeline
-                local pipeline = {}
+                local pipeline: {any} = {}
 
                 -- Update JRE
                 if jre_update_info then
@@ -330,11 +343,11 @@ return function()
                         title = i18n("delete_old_jre"),
 
                         before = function()
-                            return fs.exists(jre_dir_path)
+                            return fs.exists(JRE_DIR_PATH)
                         end,
 
                         perform = function()
-                            fs.remove_dir(jre_dir_path):await()
+                            fs.remove_dir(JRE_DIR_PATH):await()
                         end
                     })
 
@@ -411,7 +424,10 @@ return function()
 
                             archive.close(archive_handle)
 
-                            fs.move(path.join(jre_temp_extract_path, jre_update_info.name), jre_dir_path):await()
+                            fs.move(
+                                path.join(jre_temp_extract_path, jre_update_info.name),
+                                JRE_DIR_PATH
+                            ):await()
 
                             fs.remove(jre_temp_archive_path):await()
                             fs.remove(jre_temp_extract_path):await()
@@ -427,11 +443,11 @@ return function()
                         title = i18n("delete_old_game"),
 
                         before = function()
-                            return fs.exists(game_dir_path)
+                            return fs.exists(GAME_DIR_PATH)
                         end,
 
                         perform = function()
-                            fs.remove_dir(game_dir_path):await()
+                            fs.remove_dir(GAME_DIR_PATH):await()
                         end
                     })
 
@@ -439,15 +455,15 @@ return function()
                         title = i18n("download_game"),
 
                         perform = function(updater)
-                            if not fs.exists(game_dir_path) then
-                                fs.create_dir(game_dir_path):await()
+                            if not fs.exists(GAME_DIR_PATH) then
+                                fs.create_dir(GAME_DIR_PATH):await()
                             end
 
                             local downloader_handle = downloader.create()
 
                             local task_handle = downloader.download(downloader_handle, {
                                 url = game_update_info.url,
-                                output_file = game_jar_path,
+                                output_file = GAME_JAR_PATH,
                                 continue_download = false,
 
                                 on_update = function(current: number, total: number)
@@ -468,10 +484,10 @@ return function()
                             downloader.wait(task_handle)
                             downloader.close(downloader_handle)
 
-                            local game_jar_hash = calc_file_hash(game_jar_path)
+                            local game_jar_hash = calc_file_hash(GAME_JAR_PATH)
 
                             if game_jar_hash ~= game_update_info.hash then
-                                fs.remove(game_jar_path):await()
+                                fs.remove(GAME_JAR_PATH):await()
 
                                 print(`Mindustry {game_update_info.version} hash: {game_jar_hash}`)
 
@@ -568,9 +584,9 @@ return function()
 
             uninstall = function(variant: GameVariant, component: string)
                 if component == "game" then
-                    fs.remove_dir(game_dir_path):await()
+                    fs.remove_dir(GAME_DIR_PATH):await()
                 elseif component == "jre" then
-                    fs.remove_dir(jre_dir_path):await()
+                    fs.remove_dir(JRE_DIR_PATH):await()
                 end
             end
         },
