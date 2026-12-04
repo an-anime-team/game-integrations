@@ -1,4 +1,4 @@
--- lua-proton v0.2.4
+-- lua-proton v0.2.5
 -- Copyright (C) 2026 Nikita Podvirnyi <krypt0nn@dawn.wine>
 --
 -- Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -18,25 +18,6 @@
 -- LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 -- OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 -- THE SOFTWARE.
-
-if not import then
-    -- polyfill: old agl-runtime versions don't have `import` function
-    function import(name: string)
-        local resource = load(name)
-
-        if resource.format ~= "package" then
-            return resource.value
-        end
-
-        local outputs = {}
-
-        for name, value in pairs(resource.value) do
-            outputs[name] = value.value
-        end
-
-        return outputs
-    end
-end
 
 local DATA_DIR: string = path.persist_dir("lua-proton")
 
@@ -282,6 +263,10 @@ type Options = {
         -- identifier will be used. If it's unset too, then "common" will be
         -- used.
         name: string?;
+
+        -- Path to the proton prefix folder. Has highest priority when choosing
+        -- actual directory for where to setup proton prefix.
+        path: string?;
     }?;
 
     components: {
@@ -418,7 +403,10 @@ return function(options: Options?)
         else
             "common"
 
-    local proton_prefix_path: string = path.join(PROTON_PREFIXES_DIR, proton_prefix_name)
+    local proton_prefix_path: string =
+        if options and options.prefix and options.prefix.path
+            then options.prefix.path
+            else path.join(PROTON_PREFIXES_DIR, proton_prefix_name)
 
     return {
         proton = {
