@@ -8,6 +8,11 @@
     },
     "game": [
         {
+            "version": "160.8",
+            "hash": "72d2766383c359c9",
+            "url": "https://github.com/Anuken/Mindustry/releases/download/v160.8/Mindustry.jar"
+        },
+        {
             "version": "160.7",
             "hash": "b5bf416e0e2204c3",
             "url": "https://github.com/Anuken/Mindustry/releases/download/v160.7/Mindustry.jar"
