@@ -23,7 +23,7 @@ local GAME_DIR: { [GameEdition]: string } = {
 
 local GAME_BINARY: { [GameEdition]: string } = {
     global = path.join(GAME_DIR["global"], "PetitPlanet.exe"),
-    china = path.join(GAME_DIR["china"], "YuanShen.exe")
+    china = path.join(GAME_DIR["china"], "PetitPlanet.exe")
 }
 
 local GAME_VERSION_PATH: { [GameEdition]: string } = {
@@ -352,17 +352,24 @@ local function get_download_game_pipeline(
                         future:await()
                     end
 
-                    local game_info = sophon_tools.game.detect({
-                        game_dir = GAME_DIR[options.edition],
-                        network = {
-                            user_agent = options.user_agent,
-                            proxy = options.proxy
-                        }
-                    }):await()
-
-                    if game_info and game_info.version then
-                        game_version_write(options.edition, game_info.version)
+                    -- FIXME: hardcoded until 1.1.0 comes out (?) - sophon API
+                    --        doesn't list game versions info yet.
+                    if fs.exists(GAME_BINARY[options.edition]) then
+                        game_version_write(options.edition, "1.0.0")
                     end
+
+
+                    -- local game_info = sophon_tools.game.detect({
+                    --     game_dir = GAME_DIR[options.edition],
+                    --     network = {
+                    --         user_agent = options.user_agent,
+                    --         proxy = options.proxy
+                    --     }
+                    -- }):await()
+                    --
+                    -- if game_info and game_info.version then
+                    --     game_version_write(options.edition, game_info.version)
+                    -- end
                 end
             }
         }
@@ -663,23 +670,17 @@ local function get_update_game_pipeline(
                         future:await()
                     end
 
-                    -- FIXME: hardcoded until 1.1.0 comes out (?) - sophon API
-                    --        doesn't list game versions info yet.
-                    if fs.exists(GAME_BINARY[options.edition]) then
-                        game_version_write(options.edition, "1.0.0")
-                    end
+                    local game_info = sophon_tools.game.detect({
+                        game_dir = GAME_DIR[options.edition],
+                        network = {
+                            user_agent = options.user_agent,
+                            proxy = options.proxy
+                        }
+                    }):await()
 
-                    -- local game_info = sophon_tools.game.detect({
-                    --     game_dir = GAME_DIR[options.edition],
-                    --     network = {
-                    --         user_agent = options.user_agent,
-                    --         proxy = options.proxy
-                    --     }
-                    -- }):await()
-                    --
-                    -- if game_info and game_info.version then
-                    --     game_version_write(options.edition, game_info.version)
-                    -- end
+                    if game_info and game_info.version then
+                        game_version_write(options.edition, game_info.version)
+                    end
                 end
             }
         }
