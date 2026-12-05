@@ -832,7 +832,11 @@ return function()
                 local launch_args = {}
 
                 local launch_env = {
-                    UMU_USE_STEAM = "1"
+                    UMU_USE_STEAM = "1",
+
+                    -- Fake XDG variables for umu-run and proton fixes.
+                    XDG_DATA_HOME  = path.join(DATA_DIR, "data"),
+                    XDG_CACHE_HOME = path.join(DATA_DIR, "cache")
                 }
 
                 -- Try to obtain game launch info from the lua-proton library.
