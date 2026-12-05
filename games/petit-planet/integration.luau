@@ -790,19 +790,26 @@ return function()
                 end
 
                 -- Fetch list of available game versions.
-                local user_agent = settings.get_property("sophon_tools.user_agent")
-                local proxy = settings.get_property("sophon_tools.proxy")
+                -- local user_agent = settings.get_property("sophon_tools.user_agent")
+                -- local proxy = settings.get_property("sophon_tools.proxy")
 
-                local game_versions = sophon_tools.api.versions({
-                    game_id = SOPHON_GAME_ID[variant.edition],
-                    api = {
-                        region = variant.edition
-                    },
-                    network = {
-                        user_agent = user_agent,
-                        proxy = proxy
-                    }
-                }):await()
+                -- local game_versions = sophon_tools.api.versions({
+                --     game_id = SOPHON_GAME_ID[variant.edition],
+                --     api = {
+                --         region = variant.edition
+                --     },
+                --     network = {
+                --         user_agent = user_agent,
+                --         proxy = proxy
+                --     }
+                -- }):await()
+
+                -- FIXME: hardcoded until 1.1.0 comes out (?) - sophon API
+                --        doesn't list game versions info yet.
+                local game_versions = {{
+                    predownload = false,
+                    version = "1.0.0"
+                }}
 
                 -- Find latest non-predownload version.
                 local i = 1
