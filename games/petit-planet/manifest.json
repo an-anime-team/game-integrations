@@ -26,11 +26,7 @@
             "controller-support",
             "gambling",
             "in-game-purchases"
-        ],
-        "agreement": {
-            "en": "Current game integration has limited functionality and is released as an open beta. Follow integration development in the Dawn Winery's kitchen channel on Discord.",
-            "ru": "Текущая интеграция игры имеет ограниченный функционал и опубликована как открытая бета. Следите за новостями на Discord-сервере Dawn Winery в канале kitchen."
-        }
+        ]
     },
     "package": {
         "url": "http://127.0.0.1:8080/games/petit-planet/package.json",
