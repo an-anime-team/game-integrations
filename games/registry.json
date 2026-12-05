@@ -14,6 +14,10 @@
             "featured": true
         },
         {
+            "url": "https://raw.githubusercontent.com/an-anime-team/game-integrations/refs/heads/master/games/petit-planet/manifest.json",
+            "featured": true
+        },
+        {
             "url": "https://raw.githubusercontent.com/an-anime-team/game-integrations/refs/heads/master/games/arknights/manifest.json",
             "featured": true
         },
