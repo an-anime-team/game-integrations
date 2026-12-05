@@ -28,12 +28,7 @@
             "controller-support",
             "gambling",
             "in-game-purchases"
-        ],
-        "agreement": {
-            "en": "Current game integration has limited functionality and is released as an open beta. Follow integration development in the Dawn Winery's kitchen channel on Discord.",
-            "ru": "Текущая интеграция игры имеет ограниченный функционал и опубликована как открытая бета. Следите за новостями на Discord-сервере Dawn Winery в канале kitchen.",
-            "zh": "当前游戏支持的功能有限，以公测形式发布。欢迎在 Discord 的“Dawn Winery's kitchen”频道关注该游戏支持的开发进展。"
-        }
+        ]
     },
     "package": {
         "url": "https://raw.githubusercontent.com/an-anime-team/game-integrations/refs/heads/master/games/zenless-zone-zero/package.json",
