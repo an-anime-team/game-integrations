@@ -14,25 +14,6 @@
 -- You should have received a copy of the GNU General Public License
 -- along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-if not import then
-    -- polyfill: old agl-runtime versions don't have `import` function
-    function import(name: string)
-        local resource = load(name)
-
-        if resource.format ~= "package" then
-            return resource.value
-        end
-
-        local outputs = {}
-
-        for name, value in pairs(resource.value) do
-            outputs[name] = value.value
-        end
-
-        return outputs
-    end
-end
-
 local DATA_DIR: string = path.persist_dir("petit_planet")
 
 local GAME_DIR: { [GameEdition]: string } = {
@@ -754,6 +735,27 @@ return function()
                 }
             end,
 
+            set_sandbox_info = function(sandbox)
+                if sandbox.data_dir then
+                    DATA_DIR = sandbox.data_dir
+
+                    GAME_DIR = {
+                        global = path.join(DATA_DIR, "global_game_files"),
+                        china = path.join(DATA_DIR, "china_game_files")
+                    }
+
+                    GAME_BINARY = {
+                        global = path.join(GAME_DIR["global"], "PetitPlanet.exe"),
+                        china = path.join(GAME_DIR["china"], "YuanShen.exe")
+                    }
+
+                    GAME_VERSION_PATH = {
+                        global = path.join(GAME_DIR["global"], ".version"),
+                        china = path.join(GAME_DIR["china"], ".version")
+                    }
+                end
+            end,
+
             get_launch_info = function(variant: GameVariant)
                 variant.edition = variant.edition or "global" :: GameEdition
 
@@ -864,16 +866,23 @@ return function()
                 local game_version = game_version_read(variant.edition)
 
                 -- Fetch list of available game versions.
-                local game_versions = sophon_tools.api.versions({
-                    game_id = SOPHON_GAME_ID[variant.edition],
-                    api = {
-                        region = variant.edition
-                    },
-                    network = {
-                        user_agent = user_agent,
-                        proxy = proxy
-                    }
-                }):await()
+                -- local game_versions = sophon_tools.api.versions({
+                --     game_id = SOPHON_GAME_ID[variant.edition],
+                --     api = {
+                --         region = variant.edition
+                --     },
+                --     network = {
+                --         user_agent = user_agent,
+                --         proxy = proxy
+                --     }
+                -- }):await()
+
+                -- FIXME: hardcoded until 1.1.0 comes out (?) - sophon API
+                --        doesn't list game versions info yet.
+                local game_versions = {{
+                    predownload = false,
+                    version = "1.0.0"
+                }}
 
                 -- Find latest non-predownload version.
                 local i = 1
