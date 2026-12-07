@@ -753,7 +753,7 @@ return function()
 
                     GAME_BINARY = {
                         global = path.join(GAME_DIR["global"], "PetitPlanet.exe"),
-                        china = path.join(GAME_DIR["china"], "YuanShen.exe")
+                        china = path.join(GAME_DIR["china"], "PetitPlanet.exe")
                     }
 
                     GAME_VERSION_PATH = {
