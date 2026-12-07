@@ -42,7 +42,7 @@ type GameVariant = {
 ----------------------------- constants -----------------------------
 
 local NIKKE_SITE_BASE = "https://nikke-en.com"
-local NIKKE_ASSETS_JS = `{NIKKE_SITE_BASE}/assets/aix-18872c9c.js`
+local NIKKE_ASSETS_JS = `{NIKKE_SITE_BASE}/assets/aix-05184733.js`
 
 -- umu-launcher game identifier and lua-proton prefix folder name.
 local GAME_ID: string = "umu-nikke"
@@ -141,7 +141,7 @@ local function get_installer_info(): { url: string, filename: string }
 
     local body = str.from_bytes(resp.body)
 
-    local loader_path = string.match(body, '"(/nikkeminiloader[^"]+%.exe)"')
+    local loader_path = string.match(body, '"(/nikkeminiloader[^"]*%.exe)"')
 
     if not loader_path then
         error(`couldn't extract nikke miniloader path from JS asset`)
