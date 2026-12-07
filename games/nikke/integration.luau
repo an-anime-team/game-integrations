@@ -1,4 +1,4 @@
--- GODDESS OF VICTORY: NIKKE integration v0.3.0
+-- GODDESS OF VICTORY: NIKKE integration v0.3.1
 -- Copyright (C) 2026 NelloKudo <marshnelloosu@gmail.com>
 --                    Nikita Podvirnyi <krypt0nn@dawn.wine>
 --
@@ -42,7 +42,11 @@ type GameVariant = {
 ----------------------------- constants -----------------------------
 
 local NIKKE_SITE_BASE = "https://nikke-en.com"
-local NIKKE_ASSETS_JS = `{NIKKE_SITE_BASE}/assets/aix-18872c9c.js`
+local NIKKE_ASSETS_JS = `{NIKKE_SITE_BASE}/assets/aix-05184733.js`
+
+-- Unversioned miniloader url which should always serve the latest installer.
+local NIKKE_MINILOADER_FILENAME = "nikkeminiloader.exe"
+local NIKKE_MINILOADER_URL = `{NIKKE_SITE_BASE}/{NIKKE_MINILOADER_FILENAME}`
 
 -- umu-launcher game identifier and lua-proton prefix folder name.
 local GAME_ID: string = "umu-nikke"
@@ -131,8 +135,9 @@ end
 
 ----------------------------- game installer -----------------------------
 
--- Fetch the JS bundle and extracts the miniloader download url
-local function get_installer_info(): { url: string, filename: string }
+-- Fetch the JS bundle and extracts the miniloader download url.
+-- Used as a fallback, since the bundle name could change on every site update.
+local function get_installer_info_from_js(): { url: string, filename: string }
     local resp = http.fetch(NIKKE_ASSETS_JS, { method = "get" }):await()
 
     if not resp.is_ok then
@@ -153,6 +158,22 @@ local function get_installer_info(): { url: string, filename: string }
     }
 end
 
+-- Prefer the unversioned url, fallback to JS if it's unavailable.
+local function get_installer_info(): { url: string, filename: string }
+    local ok, resp = pcall(function()
+        return http.fetch(NIKKE_MINILOADER_URL, { method = "head" }):await()
+    end)
+
+    if ok and resp.is_ok then
+        return {
+            url = NIKKE_MINILOADER_URL,
+            filename = NIKKE_MINILOADER_FILENAME
+        }
+    end
+
+    return get_installer_info_from_js()
+end
+
 ----------------------------- launch wrapper -----------------------------
 
 -- Writes a bash script that retries the launch when nikke_launcher never
@@ -166,11 +187,24 @@ local function create_launch_wrapper(wineprefix: string, proton_path: string): s
         .. "WAIT_SECONDS=%d\n"
         .. "WINEPREFIX_PATH=%q\n"
         .. "WINESERVER=%q\n"
+        .. "UMU_LOCK=\"${XDG_DATA_HOME:-$HOME/.local/share}/umu/umu.lock\"\n"
+        .. "\n"
+        .. "# umu holds this lock while it downloads its runtime\n"
+        .. "umu_downloading() {\n"
+        .. '    [ -e "$UMU_LOCK" ] && ! flock -n "$UMU_LOCK" true\n'
+        .. "}\n"
         .. "\n"
         .. "for attempt in $(seq 1 \"$MAX_RETRIES\"); do\n"
         .. '    "$@" &\n'
         .. "    GAME_PID=$!\n"
         .. '    sleep "$WAIT_SECONDS"\n'
+        .. "\n"
+        .. "    # wait for the runtime download to finish, it's not a failed attempt\n"
+        .. "    if umu_downloading; then\n"
+        .. "        while umu_downloading; do sleep 1; done\n"
+        .. '        sleep "$WAIT_SECONDS"\n'
+        .. "    fi\n"
+        .. "\n"
         .. "    if ps aux | grep -q '[--]ProductName=nikke_launcher'; then\n"
         .. '        wait "$GAME_PID"\n'
         .. "        exit $?\n"
@@ -413,7 +447,11 @@ return function()
                     binary = get_nikke_launcher_path(),
                     args = {},
                     env = {
-                        PROTON_USE_WOW64 = "1"
+                        PROTON_USE_WOW64 = "1",
+
+                        -- Fake XDG variables for umu-run and proton fixes.
+                        XDG_DATA_HOME  = path.join(data_dir_path, "data"),
+                        XDG_CACHE_HOME = path.join(data_dir_path, "cache")
                     }
                 })
 
