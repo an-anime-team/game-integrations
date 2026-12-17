@@ -120,19 +120,42 @@ local function get_settings()
                     title = i18n("sophon_tools_settings_title"),
                     entries = {
                         {
-                            name = "user_agent",
-                            title = i18n("sophon_tools_settings_user_agent_title"),
-                            description = i18n("sophon_tools_settings_user_agent_description"),
+                            name = "proxy_mode",
+                            title = i18n("sophon_tools_settings_proxy_mode_title"),
                             reactivity = "none",
                             entry = {
-                                format = "text",
-                                default = ""
+                                format = "selector",
+                                values = {
+                                    {
+                                        name = "none",
+                                        title = i18n("sophon_tools_settings_proxy_mode_none")
+                                    },
+                                    {
+                                        name = "system",
+                                        title = i18n("sophon_tools_settings_proxy_mode_system")
+                                    },
+                                    {
+                                        name = "custom",
+                                        title = i18n("sophon_tools_settings_proxy_mode_custom")
+                                    }
+                                },
+                                default = "system"
                             }
                         } :: any,
                         {
                             name = "proxy",
                             title = i18n("sophon_tools_settings_proxy_title"),
                             description = i18n("sophon_tools_settings_proxy_description"),
+                            reactivity = "none",
+                            entry = {
+                                format = "text",
+                                default = ""
+                            }
+                        },
+                        {
+                            name = "user_agent",
+                            title = i18n("sophon_tools_settings_user_agent_title"),
+                            description = i18n("sophon_tools_settings_user_agent_description"),
                             reactivity = "none",
                             entry = {
                                 format = "text",
@@ -808,8 +831,14 @@ return function()
                 end
 
                 -- Fetch list of available game versions.
-                local user_agent = settings.get_property("sophon_tools.user_agent")
+                local proxy_mode = settings.get_property("sophon_tools.proxy_mode")
                 local proxy = settings.get_property("sophon_tools.proxy")
+                local user_agent = settings.get_property("sophon_tools.user_agent")
+
+                proxy = if proxy_mode == "none" then "none"
+                    elseif proxy_mode == "system" then nil
+                    elseif not proxy or #proxy == 0 then nil
+                    else proxy
 
                 local game_versions = sophon_tools.api.versions({
                     game_id = SOPHON_GAME_ID[variant.edition],
@@ -890,9 +919,15 @@ return function()
                 -- Update game files.
                 variant.edition = variant.edition or "global" :: GameEdition
 
-                local user_agent = settings.get_property("sophon_tools.user_agent")
+                local proxy_mode = settings.get_property("sophon_tools.proxy_mode")
                 local proxy = settings.get_property("sophon_tools.proxy")
+                local user_agent = settings.get_property("sophon_tools.user_agent")
                 local target_memory_usage = settings.get_property("sophon_tools.target_memory_usage")
+
+                proxy = if proxy_mode == "none" then "none"
+                    elseif proxy_mode == "system" then nil
+                    elseif not proxy or #proxy == 0 then nil
+                    else proxy
 
                 if target_memory_usage then
                     target_memory_usage *= 1024 * 1024
