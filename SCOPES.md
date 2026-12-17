@@ -23,6 +23,7 @@
 | 3 | `1hcij7xnayn2mydraxcvanmix1` | [sophon-tools v0.2.8](packages/sophon-tools/sophon-tools.luau)  |
 | 3 | `3a7j8v492imw1fjn70na4pc3vj` | [sophon-tools v0.2.9](packages/sophon-tools/sophon-tools.luau)  |
 | 3 | `51xag7qvnmchip2gkwvqjsm030` | [sophon-tools v0.2.10](packages/sophon-tools/sophon-tools.luau) |
+| 3 | `5gnxv6ax1nnsq9v0zi7rq9z6cl` | [sophon-tools v0.2.11](packages/sophon-tools/sophon-tools.luau) |
 
 1. `components/wine` requires `process_api` to run downloaded wine binary
    to create wine prefix (`wine wineboot -u`).
