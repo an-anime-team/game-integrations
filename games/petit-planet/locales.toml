@@ -37,6 +37,22 @@ en = "User agent string to use for API requests and files downloads."
 ru = "Строка браузера (user agent), которая будет использована для запросов к API и скачивания файлов."
 ja = "APIリクエストとファイルのダウンロードに使用するユーザーエージェント"
 
+[sophon_tools_settings_proxy_mode_title]
+en = "Proxy mode"
+ru = "Режим прокси"
+
+[sophon_tools_settings_proxy_mode_none]
+en = "None"
+ru = "Не использовать"
+
+[sophon_tools_settings_proxy_mode_system]
+en = "System"
+ru = "Системный"
+
+[sophon_tools_settings_proxy_mode_custom]
+en = "Custom"
+ru = "Свой адрес"
+
 [sophon_tools_settings_proxy_title]
 en = "Proxy"
 ru = "Прокси"

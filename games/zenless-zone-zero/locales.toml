@@ -66,6 +66,22 @@ ru = "Строка браузера (user agent), которая будет ис
 ja = "APIリクエストとファイルのダウンロードに使用するユーザーエージェント"
 zh = "用于 API 请求和文件下载的用户代理字符串。"
 
+[sophon_tools_settings_proxy_mode_title]
+en = "Proxy mode"
+ru = "Режим прокси"
+
+[sophon_tools_settings_proxy_mode_none]
+en = "None"
+ru = "Не использовать"
+
+[sophon_tools_settings_proxy_mode_system]
+en = "System"
+ru = "Системный"
+
+[sophon_tools_settings_proxy_mode_custom]
+en = "Custom"
+ru = "Свой адрес"
+
 [sophon_tools_settings_proxy_title]
 en = "Proxy"
 ru = "Прокси"
