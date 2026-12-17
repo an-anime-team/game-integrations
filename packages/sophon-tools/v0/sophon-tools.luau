@@ -1,4 +1,4 @@
--- sophon-tools lua bindings v0.2.10
+-- sophon-tools lua bindings v0.2.11
 -- Copyright (C) 2026 Nikita Podvirnyi <krypt0nn@dawn.wine>
 --
 -- Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -22,29 +22,10 @@
 -- Original tool: https://git.dawn.wine/krypt0nn/sophon-tools
 -- licensed under GPL-3.0-or-later
 
-if not import then
-    -- polyfill: old agl-runtime versions don't have `import` function
-    function import(name: string)
-        local resource = load(name)
-
-        if resource.format ~= "package" then
-            return resource.value
-        end
-
-        local outputs = {}
-
-        for name, value in pairs(resource.value) do
-            outputs[name] = value.value
-        end
-
-        return outputs
-    end
-end
-
 local DOWNLOAD_INFO = {
-    url = "https://git.dawn.wine/krypt0nn/sophon-tools/releases/download/v0.2.7/sophon-tools",
-    size = 7827536,
-    hash = "blake3:2rrn6vhnljavyqejrmvvcxzbo3uw2noqpxt6ulbntzb7g3zz3ria===="
+    url = "https://git.dawn.wine/krypt0nn/sophon-tools/releases/download/v0.2.8/sophon-tools",
+    size = 7831696,
+    hash = "blake3:5mzvlihmbycnn5mk4ijpv3vu653wskbbv3b6kujllumv73fkxhdq===="
 }
 
 local DATA_DIR: string = path.persist_dir("sophon-tools")
@@ -180,7 +161,8 @@ type ApiOptions = {
 type NetworkOptions = {
     user_agent: string?;
     proxy: string?;
-    timeout: string | number | nil;
+    api_timeout: string | number | nil;
+    api_attempts: number?;
 }
 
 type ListGamesOptions = {
@@ -255,22 +237,31 @@ local function append_network_options(
         table.insert(args, options.user_agent)
     end
 
-    if options.proxy
-        and typeof(options.proxy) == "string"
-        and #options.proxy > 0
-    then
+    if options.proxy and typeof(options.proxy) == "string" then
         table.insert(args, "--proxy")
         table.insert(args, options.proxy)
     end
 
-    if options.timeout
+    -- Fallback old option to the new one.
+    if options.timeout and not options.api_timeout then
+        options.api_timeout = options.timeout
+    end
+
+    if options.api_timeout
         and (
-            (typeof(options.timeout) == "string" and #options.timeout > 0)
-            or (typeof(options.timeout) == "number" and options.timeout > 0)
+            (typeof(options.api_timeout) == "string" and #options.api_timeout > 0)
+            or (typeof(options.api_timeout) == "number" and options.api_timeout > 0)
         )
     then
-        table.insert(args, "--user-agent")
-        table.insert(args, tostring(options.timeout))
+        table.insert(args, "--api-request-timeout")
+        table.insert(args, tostring(options.api_timeout))
+    end
+
+    if options.api_attempts
+        and (typeof(options.api_attempts) == "number" and options.api_attempts > 0)
+    then
+        table.insert(args, "--api-request-attempts")
+        table.insert(args, tostring(options.api_attempts))
     end
 
     return args
