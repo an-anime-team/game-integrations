@@ -16,6 +16,8 @@
 
 local DATA_DIR: string = path.persist_dir("genshin_impact")
 
+local FPSUNLOCK_DIR: string = path.join(DATA_DIR, "fpsunlock")
+
 local GAME_DIR: { [GameEdition]: string } = {
     global = path.join(DATA_DIR, "global_game_files"),
     china = path.join(DATA_DIR, "china_game_files")
@@ -101,6 +103,47 @@ local function get_settings()
                             entry = {
                                 format = "switch",
                                 default = false
+                            }
+                        }
+                    } :: any
+                },
+                {
+                    name = "fpsunlock",
+                    title = i18n("fpsunlock_settings_title"),
+                    entries = {
+                        {
+                            name = "enable",
+                            title = i18n("fpsunlock_enable_title"),
+                            description = i18n("fpsunlock_enable_description"),
+                            reactivity = "none",
+                            entry = {
+                                format = "switch",
+                                default = false
+                            }
+                        },
+                        {
+                            name = "max_fps",
+                            title = i18n("fpsunlock_max_fps_title"),
+                            description = i18n("fpsunlock_max_fps_description"),
+                            reactivity = "none",
+                            entry = {
+                                format = "number",
+                                min = 60,
+                                step = 1,
+                                default = 120
+                            }
+                        },
+                        {
+                            name = "overwrite_interval",
+                            title = i18n("fpsunlock_overwrite_interval_title"),
+                            description = i18n("fpsunlock_overwrite_interval_description"),
+                            reactivity = "none",
+                            entry = {
+                                format = "number",
+                                min = 1000,
+                                max = 60000,
+                                step = 1000,
+                                default = 5000
                             }
                         }
                     } :: any
@@ -211,6 +254,31 @@ local function get_settings()
 end
 
 ----------------------------- pipelines -----------------------------
+
+local function get_download_fpsunlock_pipeline(fpsunlock: any)
+    return {
+        title = i18n("download_fpsunlock_title"),
+        pipeline = {
+            {
+                title = i18n("download_fpsunlock_title"),
+                perform = function(updater)
+                    fpsunlock.download(function(current: number, total: number)
+                        updater({
+                            current = current,
+                            total = total,
+                            format = function()
+                                return i18n("downloading_progress_mb", {
+                                    current = string.format("%.2f", current / 1024 / 1024),
+                                    total = string.format("%.2f", total / 1024 / 1024)
+                                })
+                            end
+                        })
+                    end)
+                end
+            }
+        }
+    }
+end
 
 local function get_update_sophon_tools_pipeline(sophon_tools: any)
     return {
@@ -728,6 +796,8 @@ return function()
 
     local sophon_tools = import("sophon-tools")["sophon-tools"]()
 
+    local fpsunlock = import("fpsunlock")["fpsunlock"](path.join(FPSUNLOCK_DIR, "fpsunlock.exe"))
+
     local lua_proton = import("lua-proton").proton({
         umu_launcher = {
             game_id = "umu-genshin"
@@ -871,10 +941,42 @@ return function()
                     launch_env["WINE_ENABLE_TIMEOUT_FIX"] = "1"
                 end
 
+                -- Wrap the game and the unlocker in a vbs script that will run both
+                local launch_entrypoint = GAME_BINARY[variant.edition]
+
+                local enable_fpsunlock = settings.get_property("fpsunlock.enable")
+                if enable_fpsunlock then
+                    local args = ""
+                    for _, arg in ipairs(launch_args or {}) do
+                        args = args .. " " .. arg
+                    end
+
+                    function translate_to_winpath(path)
+                        return "Z:" .. string.gsub(path, "/", "\\")
+                    end
+
+                    local vbs_path = path.join(FPSUNLOCK_DIR, "genshin-fpsunlock-wrapped.vbs")
+                    
+                    local vbs = table.concat({
+                        'Set shell = CreateObject("WScript.Shell")',
+                        'shell.Run "cmd.exe /c start """" ""' .. translate_to_winpath(fpsunlock.path) .. '"" ' ..
+                            settings.get_property("fpsunlock.max_fps") .. ' ' ..
+                            settings.get_property("fpsunlock.overwrite_interval") ..
+                            '", 0, False',
+                        'shell.Run """' .. translate_to_winpath(launch_entrypoint) .. '""' .. args .. '", 1, True',
+                        ""
+                    }, "\r\n")
+
+                    fs.write_file(vbs_path, vbs):await()
+
+                    launch_entrypoint = "wscript.exe"
+                    launch_args = { translate_to_winpath(vbs_path) }
+                end
+
                 -- Try to obtain game launch info from the lua-proton library.
                 -- It will return nil if selected proton is not available.
                 local launch_info = lua_proton.game.wrap_launch_info({
-                    binary = GAME_BINARY[variant.edition],
+                    binary = launch_entrypoint,
                     args = launch_args,
                     env = launch_env
                 })
@@ -972,6 +1074,12 @@ return function()
                         user_agent = user_agent,
                         proxy = proxy
                     })
+                end
+
+                -- Update fps unlocker.
+                local enable_fpsunlock = settings.get_property("fpsunlock.enable")
+                if enable_fpsunlock and not fpsunlock.verify() then
+                    return get_download_fpsunlock_pipeline(fpsunlock)
                 end
 
                 return nil

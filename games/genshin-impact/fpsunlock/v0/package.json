@@ -1,0 +1,8 @@
+{
+    "inputs": {
+        "verifier": "https://raw.githubusercontent.com/an-anime-team/game-integrations/refs/heads/master/packages/verifier/v0/verifier.luau"
+    },
+    "outputs": {
+        "fpsunlock": "fpsunlock.luau"
+    }
+}
