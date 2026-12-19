@@ -36,6 +36,14 @@ local SOPHON_GAME_ID: { [GameEdition]: string } = {
     china = "1Z8W5NHUQb"   -- hk4e_cn
 }
 
+local FPSUNLOCK_BINARY: string = path.join(DATA_DIR, "fpsunlock.exe")
+
+local FPSUNLOCK_DOWNLOAD_INFO = {
+    url = "https://codeberg.org/mkrsym1/fpsunlock/releases/download/v1.2.4/fpsunlock.exe",
+	size = 19968,
+	hash = "blake3:jivdcb3pevqembq32brr2nvhbnya7d6d2zjri5uudlue7qgx6vva===="
+}
+
 type GameEdition = "global" | "china"
 
 type GameVariant = {
@@ -80,6 +88,14 @@ local function game_version_write(edition: GameEdition, version: string)
     fs.write_file(version_path, str.to_bytes(str.trim(version))):await()
 end
 
+local function fpsunlocker_verify(): boolean
+    return import("verifier")({
+		path = FPSUNLOCK_BINARY,
+		size = FPSUNLOCK_DOWNLOAD_INFO.size,
+		hash = FPSUNLOCK_DOWNLOAD_INFO.hash
+	}):await()
+end
+
 ----------------------------- settings -----------------------------
 
 local __settings = nil
@@ -103,7 +119,48 @@ local function get_settings()
                                 default = false
                             }
                         }
-                    } :: any
+                    }
+                },
+                {
+                    name = "fpsunlock",
+                    title = i18n("fpsunlock_settings_title"),
+                    entries = {
+                        {
+                            name = "enable",
+                            title = i18n("fpsunlock_enable_title"),
+                            description = i18n("fpsunlock_enable_description"),
+                            reactivity = "none",
+                            entry = {
+                                format = "switch",
+                                default = false
+                            }
+                        } :: any,
+                        {
+                            name = "max_fps",
+                            title = i18n("fpsunlock_max_fps_title"),
+                            description = i18n("fpsunlock_max_fps_description"),
+                            reactivity = "none",
+                            entry = {
+                                format = "number",
+                                min = 60,
+                                step = 5,
+                                default = 120
+                            }
+                        },
+                        {
+                            name = "overwrite_interval",
+                            title = i18n("fpsunlock_overwrite_interval_title"),
+                            description = i18n("fpsunlock_overwrite_interval_description"),
+                            reactivity = "none",
+                            entry = {
+                                format = "number",
+                                min = 1,
+                                max = 60,
+                                step = 3,
+                                default = 5
+                            }
+                        }
+                    }
                 },
                 {
                     name = "sophon_tools",
@@ -719,6 +776,41 @@ local function get_update_game_pipeline(
     }
 end
 
+local function get_download_fpsunlock_pipeline()
+    return {
+        title = i18n("download_fpsunlock_title"),
+        pipeline = {
+            {
+                title = i18n("download_fpsunlock_title"),
+                perform = function(updater)
+                    local downloader_handle = downloader.create()
+
+    				local task_handle = downloader.download(downloader_handle, {
+    					url = FPSUNLOCK_DOWNLOAD_INFO.url,
+    					output_file = FPSUNLOCK_BINARY,
+    					continue_download = false,
+    					on_update = function(current: number, total: number)
+                            updater({
+                                current = current,
+                                total = total,
+                                format = function()
+                                    return i18n("downloading_progress_mb", {
+                                        current = string.format("%.2f", current / 1024 / 1024),
+                                        total = string.format("%.2f", total / 1024 / 1024)
+                                    })
+                                end
+                            })
+                        end
+    				})
+
+    				downloader.wait(task_handle)
+    				downloader.close(downloader_handle)
+                end
+            }
+        }
+    }
+end
+
 ----------------------------- integration -----------------------------
 
 return function()
@@ -849,25 +941,52 @@ return function()
                 end
 
                 -- Prepare game launch info.
-                local launch_args = {}
-
-                local launch_env = {
-                    -- Fake XDG variables for umu-run and proton fixes.
-                    XDG_DATA_HOME  = path.join(DATA_DIR, "data"),
-                    XDG_CACHE_HOME = path.join(DATA_DIR, "cache")
+                local launch_info = {
+                    binary = GAME_BINARY[variant.edition],
+                    args = {},
+                    env = {
+                        -- Fake XDG variables for umu-run and proton fixes.
+                        XDG_DATA_HOME  = path.join(DATA_DIR, "data"),
+                        XDG_CACHE_HOME = path.join(DATA_DIR, "cache")
+                    }
                 }
 
                 if settings.get_property("game.timeout_fix") == true then
-                    launch_env["WINE_ENABLE_TIMEOUT_FIX"] = "1"
+                    launch_info.env["WINE_ENABLE_TIMEOUT_FIX"] = "1"
+                end
+
+                -- If fpsunlocker is enabled by the user, then wrap the game
+                -- and unlocker binary in a vbs script that will run both.
+                if settings.get_property("fpsunlock.enable")
+                    and fpsunlocker_verify()
+                then
+                    local args = table.concat(launch_info.args, " ")
+
+                    local function unix_to_wine_path(path)
+                        return `Z:{string.gsub(path, "/", "\\")}`
+                    end
+
+                    local vbs_path = path.join(GAME_DIR[variant.edition], "start.vbs")
+
+                    local vbs = table.concat({
+                        'Set shell = CreateObject("WScript.Shell")',
+                        'shell.Run "cmd.exe /c start """" ""' .. unix_to_wine_path(FPSUNLOCK_BINARY) .. '"" ' ..
+                            (settings.get_property("fpsunlock.max_fps") or 120) .. ' ' ..
+                            ((settings.get_property("fpsunlock.overwrite_interval") or 5) * 1000) ..
+                            '", 0, False',
+                        'shell.Run """' .. unix_to_wine_path(launch_info.binary) .. '""' .. args .. '", 1, True',
+                        ""
+                    }, "\r\n")
+
+                    fs.write_file(vbs_path, vbs):await()
+
+                    launch_info.binary = "wscript.exe"
+                    launch_info.args = { unix_to_wine_path(vbs_path) }
                 end
 
                 -- Try to obtain game launch info from the lua-proton library.
                 -- It will return nil if selected proton is not available.
-                local launch_info = lua_proton.game.wrap_launch_info({
-                    binary = GAME_BINARY[variant.edition],
-                    args = launch_args,
-                    env = launch_env
-                })
+                launch_info = lua_proton.game.wrap_launch_info(launch_info)
 
                 if not launch_info then
                     return nil
@@ -962,6 +1081,13 @@ return function()
                         user_agent = user_agent,
                         proxy = proxy
                     })
+                end
+
+                -- Update fpsunlocker if it's enabled by the user.
+                if settings.get_property("fpsunlock.enable")
+                    and not fpsunlocker_verify()
+                then
+                    return get_download_fpsunlock_pipeline()
                 end
 
                 return nil
