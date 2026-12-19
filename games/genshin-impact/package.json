@@ -7,6 +7,7 @@
         "lua-proton": "https://raw.githubusercontent.com/an-anime-team/game-integrations/refs/heads/master/packages/lua-proton/v0/package.json",
         "sophon-tools": "https://raw.githubusercontent.com/an-anime-team/game-integrations/refs/heads/master/packages/sophon-tools/v0/package.json",
         "nixos-command-wrapper": "https://raw.githubusercontent.com/an-anime-team/game-integrations/refs/heads/master/packages/nixos-command-wrapper/v0/nixos-command-wrapper.luau",
+        "fpsunlock": "https://raw.githubusercontent.com/an-anime-team/game-integrations/refs/heads/master/games/genshin-impact/fpsunlock/v0/package.json",
         "locales-src": "locales.toml"
     },
     "outputs": {

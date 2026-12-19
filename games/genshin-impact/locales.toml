@@ -38,6 +38,27 @@ ru = "Установить переменную окружения WINE_ENABLE_T
 ja = "環境変数 WINE_ENABLE_TIMEOUT_FIX=1 を設定することにより、ゲーム起動時に白いダイアログが発生する問題を修正します"
 zh = "设置环境变量 WINE_ENABLE_TIMEOUT_FIX=1，以修复游戏启动时弹出白色对话框的问题。"
 
+[fpsunlock_settings_title]
+en = "FPS Unlocker"
+
+[fpsunlock_enable_title]
+en = "Enable"
+
+[fpsunlock_enable_description]
+en = "Remove frames rendering limitation by modifying gthe game's memory. Can be detected by the anti-cheat."
+
+[fpsunlock_max_fps_title]
+en = "Maximum FPS"
+
+[fpsunlock_max_fps_description]
+en = "Maximum framerate at which the game will run at."
+
+[fpsunlock_overwrite_interval_title]
+en = "Overwrite interval"
+
+[fpsunlock_overwrite_interval_description]
+en = "Delay in milliseconds between overwriting the FPS limit value. Periodic overwrites are necessary to prevent it form resetting."
+
 [sophon_tools_settings_title]
 en = "Game downloader"
 ru = "Загрузчик игры"
@@ -131,6 +152,9 @@ ja = "MD5ハッシュを計算する代わりにファイルサイズを利用�
 zh = "使用文件大小进行校验，而不是计算 MD5 哈希。"
 
 # ----------------------------- pipeline -----------------------------
+
+[download_fpsunlock_title]
+en = "Download fpsunlock"
 
 [download_sophon_tools_title]
 en = "Download sophon-tools"
