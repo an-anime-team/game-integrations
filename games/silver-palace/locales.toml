@@ -1,0 +1,15 @@
+[prepare_launcher]
+en = "Download Silver Palace Launcher"
+ru = "Скачать лаунчер Silver Palace"
+
+[download_installer]
+en = "Downloading the official installer"
+ru = "Загрузка официального установщика"
+
+[invalid_installer]
+en = "The download is not a Windows installer. Please try again."
+ru = "Вместо установщика Windows получен другой файл. Повторите загрузку."
+
+[first_launch]
+en = "If the launcher is not installed, Play opens setup. Keep the default launcher folder on drive C:."
+ru = "Если лаунчер ещё не установлен, кнопка «Играть» откроет установщик. Оставьте папку лаунчера по умолчанию на диске C:."
