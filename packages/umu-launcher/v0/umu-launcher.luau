@@ -1,4 +1,4 @@
--- umu-launcher v0.2.3
+-- umu-launcher v0.2.4
 -- Copyright (C) 2026 Nikita Podvirnyi <krypt0nn@dawn.wine>
 --                    NelloKudo <marshnelloosu@gmail.com>
 --
