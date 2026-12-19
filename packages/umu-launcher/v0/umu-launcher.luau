@@ -20,25 +20,6 @@
 -- OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 -- THE SOFTWARE.
 
-if not import then
-    -- polyfill: old agl-runtime versions don't have `import` function
-    function import(name: string)
-        local resource = load(name)
-
-        if resource.format ~= "package" then
-            return resource.value
-        end
-
-        local outputs = {}
-
-        for name, value in pairs(resource.value) do
-            outputs[name] = value.value
-        end
-
-        return outputs
-    end
-end
-
 type LaunchInfo = {
     binary: string,
     args: { string },
@@ -49,6 +30,8 @@ type VerifyResult =
     | "success"
     | "invalid_binary"
     | "missing_python3"
+
+local DATA_DIR: string = path.persist_dir("umu_launcher")
 
 local DOWNLOAD_INFO = {
     url = "https://github.com/Open-Wine-Components/umu-launcher/releases/download/1.4.4/umu-launcher-1.4.4-zipapp.tar",
@@ -194,6 +177,8 @@ return function(umu_binary: string)
                 if not info.env or typeof(info.env) ~= "table" then
                     info.env = {}
                 end
+
+                info.env["UMU_FOLDERS_PATH"] = DATA_DIR
 
                 local wrapped_info = {
                     binary = umu_binary,
