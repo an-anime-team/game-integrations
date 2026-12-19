@@ -831,17 +831,7 @@ return function()
 
         components = {
             get_enabled = function() return true end,
-            set_enabled = function() end,
-
-            uninstall = function(
-                variant: GameVariant,
-                component: string,
-                updater: any
-            )
-                if component == "sophon_tools_cache" then
-                    sophon_tools.cache.clear():await()
-                end
-            end
+            set_enabled = function() end
         },
 
         settings = {
@@ -1110,6 +1100,22 @@ return function()
 
                 local components = {
                     {
+                        entries = {
+                            {
+                                name = "game",
+                                title = i18n("game"),
+                                locked = true,
+                                values = {
+                                    {
+                                        title = i18n("version"),
+                                        value = game_version_read(variant.edition or "global")
+                                            or i18n("game_not_installed_title")
+                                    }
+                                }
+                            }
+                        }
+                    } :: any,
+                    {
                         title = i18n("sophon_tools_components_title"),
                         entries = {
                             {
@@ -1140,7 +1146,19 @@ return function()
             get_enabled = lua_proton.components.get_enabled,
             set_enabled = lua_proton.components.set_enabled,
 
-            uninstall = lua_proton.components.uninstall
+            uninstall = function(
+                variant: any,
+                component: string,
+                updater: any
+            )
+                if component == "game" then
+                    fs.remove(GAME_DIR[variant.edition]):await()
+                elseif component == "sophon_tools_cache" then
+                    sophon_tools.cache.clear():await()
+                else
+                    lua_proton.components.uninstall(variant, component, updater)
+                end
+            end
         },
 
         settings = {
