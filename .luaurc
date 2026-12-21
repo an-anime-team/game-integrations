@@ -23,6 +23,7 @@
         "downloader",
         "archive",
         "hash",
+        "crypto",
         "compression",
         "sqlite",
         "protobuf",
