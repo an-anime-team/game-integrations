@@ -1,4 +1,4 @@
--- lua-proton v0.2.5
+-- lua-proton v0.2.6
 -- Copyright (C) 2026 Nikita Podvirnyi <krypt0nn@dawn.wine>
 --
 -- Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -294,9 +294,6 @@ type Options = {
         -- Proton settings setter. If unset, settings changes will never be
         -- saved.
         set_property: ((name: string, value: any) -> ())?;
-
-        -- Use pre-v2.1.1 format enum settings entries format.
-        legacy_format: boolean?;
     }?;
 }
 
@@ -327,12 +324,24 @@ return function(options: Options?)
     -- Prepare sanitized settings getter and setter.
     local __settings = {}
 
-    local function settings_get_property(name: string): any
+    local function settings_get_property(name: string, keep_auto: boolean?): any
+        local option: any
+
         if options and options.settings and options.settings.get_property then
-            return options.settings.get_property(name)
+            option = options.settings.get_property(name)
         else
-            return clone(__settings[name])
+            option = clone(__settings[name])
         end
+
+        if name == "proton_version_name" and option == "latest" and not keep_auto then
+            for _, group in ipairs(__versions) do
+                if group.name == settings_get_property("proton_group_name") then
+                    return group.versions[1].name
+                end
+            end
+        end
+
+        return option
     end
 
     local function settings_set_property(name: string, value: any)
@@ -345,7 +354,7 @@ return function(options: Options?)
 
     -- Validate selected proton group and version names.
     local selected_proton_group_name = settings_get_property("proton_group_name")
-    local selected_proton_version_name = settings_get_property("proton_version_name")
+    local selected_proton_version_name = settings_get_property("proton_version_name", true)
 
     local reset_selected_proton = not selected_proton_group_name or not selected_proton_version_name
 
@@ -358,7 +367,9 @@ return function(options: Options?)
                 has_group = true
 
                 for _, version in ipairs(group.versions) do
-                    if version.name == selected_proton_version_name then
+                    if version.name == selected_proton_version_name
+                        or selected_proton_version_name == "latest"
+                    then
                         has_version = true
 
                         break
@@ -781,7 +792,7 @@ return function(options: Options?)
                 local proton_versions: any = {}
 
                 local selected_proton_group_name = settings_get_property("proton_group_name")
-                local selected_proton_version_name = settings_get_property("proton_version_name")
+                local selected_proton_version_name = settings_get_property("proton_version_name", true)
 
                 local available_proton_versions = proton_list_available_versions()
 
@@ -789,14 +800,10 @@ return function(options: Options?)
 
                 -- Fill proton groups table.
                 for _, group in ipairs(available_proton_versions) do
-                    if options and options.settings and options.settings.legacy_format then
-                        proton_groups[group.name] = group.title
-                    else
-                        table.insert(proton_groups, {
-                            name = group.name,
-                            title = group.title
-                        })
-                    end
+                    table.insert(proton_groups, {
+                        name = group.name,
+                        title = group.title
+                    })
 
                     -- If the group is not selected then select it.
                     if not selected_proton_group_name then
@@ -828,17 +835,18 @@ return function(options: Options?)
                 -- Validate proton version name and fill the versions table.
                 for _, group in ipairs(available_proton_versions) do
                     if group.name == selected_proton_group_name then
-                        local found = false
+                        local found = selected_proton_version_name == "latest"
+
+                        table.insert(proton_versions, {
+                            name = "latest",
+                            title = i18n("settings_proton_version_latest")
+                        })
 
                         for _, version in ipairs(group.versions) do
-                            if options and options.settings and options.settings.legacy_format then
-                                proton_versions[version.name] = version.title
-                            else
-                                table.insert(proton_versions, {
-                                    name = version.name,
-                                    title = version.title
-                                })
-                            end
+                            table.insert(proton_versions, {
+                                name = version.name,
+                                title = version.title
+                            })
 
                             if version.name == selected_proton_version_name then
                                 found = true

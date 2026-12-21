@@ -40,6 +40,10 @@ ru = "Версия Proton"
 ja = "Protonバージョン"
 zh = "Proton 版本"
 
+[settings_proton_version_latest]
+en = "Latest"
+ru = "Последняя"
+
 [umu_launcher_missing_python3]
 en = "umu-launcher requires python3 to run the game"
 ru = "umu-launcher требует python3 для запуска игры"
