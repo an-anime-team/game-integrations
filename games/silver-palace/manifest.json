@@ -4,8 +4,8 @@
         "name": "silver_palace",
         "title": "Silver Palace",
         "description": {
-            "en": "Return to Silvernia as a detective in this open-world action RPG. Investigate crimes, follow clues and uncover the secrets behind the city's industrial prosperity.",
-            "ru": "Вернитесь в Сильвернию в роли детектива. В этой ролевой игре с открытым миром вам предстоит расследовать преступления, искать улики и выяснить, что скрывается за промышленным расцветом города."
+            "en": "Return to Silvernia as a detective in this open-world action RPG. Investigate crimes, follow clues and uncover the secrets behind the city's industrial prosperity.\n\nDownload the launcher in AGL and press Play. Choose Quick Installation and keep the default folder (C:\\Program Files\\SilverPalaceLauncherGlobal). If you cancel setup, press Play to retry. The official launcher installs and updates the game. Exit it completely before pressing Play in AGL again.",
+            "ru": "Вернитесь в Сильвернию в роли детектива. В этой ролевой игре с открытым миром вам предстоит расследовать преступления, искать улики и выяснить, что скрывается за промышленным расцветом города.\n\nСкачайте лаунчер в AGL и нажмите «Играть». Выберите быструю установку (Quick Installation) и оставьте папку по умолчанию (C:\\Program Files\\SilverPalaceLauncherGlobal). Если отменили установку, снова нажмите «Играть». Игру устанавливает и обновляет официальный лаунчер. Полностью закройте его перед следующим запуском из AGL."
         },
         "developer": "Silver Studio",
         "publisher": "Elementa",
@@ -23,13 +23,17 @@
             "free-to-play",
             "gambling",
             "in-game-purchases"
-        ]
+        ],
+        "agreement": {
+            "en": "Download the launcher in AGL and press Play. Choose Quick Installation and keep the default folder (C:\\Program Files\\SilverPalaceLauncherGlobal). If you cancel setup, press Play to retry. The official launcher installs and updates the game. Exit it completely before pressing Play in AGL again.",
+            "ru": "Скачайте лаунчер в AGL и нажмите «Играть». Выберите быструю установку (Quick Installation) и оставьте папку по умолчанию (C:\\Program Files\\SilverPalaceLauncherGlobal). Если отменили установку, снова нажмите «Играть». Игру устанавливает и обновляет официальный лаунчер. Полностью закройте его перед следующим запуском из AGL."
+        }
     },
     "package": {
         "url": "https://raw.githubusercontent.com/an-anime-team/game-integrations/refs/heads/master/games/silver-palace/package.json",
         "output": "integration"
     },
     "maintainers": [
-        "elleqt <29261969+elleqt@users.noreply.github.com>"
+        "elleqt <agl@yoona.dev>"
     ]
 }
