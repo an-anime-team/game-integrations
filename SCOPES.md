@@ -20,6 +20,7 @@
 | 2 | `4hyyfrs6grlvnx1jw5hg4dp5aj` | [umu-launcher v0.2.4](packages/umu-launcher/umu-launcher.luau)  |
 | 3 | `5gnxv6ax1nnsq9v0zi7rq9z6cl` | [sophon-tools v0.2.11](packages/sophon-tools/sophon-tools.luau) |
 | 3 | `2079d9yrwm17y1bhkvigxyhfdc` | [sophon-tools v0.2.12](packages/sophon-tools/sophon-tools.luau) |
+| 4 | `2g4hav9am2mmihbndy4d2qis91` | [clipboard v0.1.0](packages/clipboard/v0/clipboard.luau)        |
 
 1. `components/wine` requires `process_api` to run downloaded wine binary
    to create wine prefix (`wine wineboot -u`).
@@ -29,3 +30,6 @@
 3. sophon-tools bindings library requires `process_api` to operate external
    `sophon-tools` CLI tool. The binary is verified every time before execution
    using the `verifier` library.
+4. Clipboard requires `process_api` to run `wl-copy`, `xclip` or `xsel`.
+   Fixed `/bin/sh` commands check for an absolute executable path in the
+   launcher's PATH and redirect output. Callers can only supply text via stdin.
