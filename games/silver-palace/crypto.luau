@@ -17,6 +17,10 @@
 
 local M = {}
 
+-------------------------------------------------------------------------------
+-- Fallbacks
+-------------------------------------------------------------------------------
+
 local native_crypto = if type(crypto) == "table"
     and crypto.encrypt ~= nil
     and crypto.decrypt ~= nil
@@ -35,30 +39,8 @@ local native_ecdh = if type(crypto) == "table"
     else nil
 
 -------------------------------------------------------------------------------
--- byte helpers
+-- Misc
 -------------------------------------------------------------------------------
-
-local function bytes_from_hex(hex)
-    hex = hex:gsub("%s", "")
-
-    return (hex:gsub("%x%x", function(pair)
-        return string.char(tonumber(pair, 16))
-    end))
-end
-
-local function parse_hex_table(hex)
-    hex = hex:gsub("%s", "")
-
-    local result = {}
-    local index = 0
-
-    for pair in hex:gmatch("%x%x") do
-        result[index] = tonumber(pair, 16)
-        index += 1
-    end
-
-    return result
-end
 
 local XOR_NIB = {}
 
@@ -198,7 +180,7 @@ end
 -- AES
 -------------------------------------------------------------------------------
 
-local SBOX = parse_hex_table(
+local SBOX = str.decode("hex",
     "637c777bf26b6fc53001672bfed7ab76" ..
     "ca82c97dfa5947f0add4a2af9ca472c0" ..
     "b7fd9326363ff7cc34a5e5f171d83115" ..
@@ -217,7 +199,7 @@ local SBOX = parse_hex_table(
     "8ca1890dbfe6426841992d0fb054bb16"
 )
 
-local INV_SBOX = parse_hex_table(
+local INV_SBOX = str.decode("hex",
     "52096ad53036a538bf40a39e81f3d7fb" ..
     "7ce339829b2fff87348e4344c4dee9cb" ..
     "547b9432a6c2233dee4c950b42fac34e" ..
@@ -236,10 +218,10 @@ local INV_SBOX = parse_hex_table(
     "172b047eba77d626e169146355210c7d"
 )
 
-local RCON = parse_hex_table("01020408102040801b366cd8ab4d")
+local RCON = str.decode("hex", "01020408102040801b366cd8ab4d")
 
 local function rcon(index)
-    return RCON[index - 1]
+    return RCON[index]
 end
 
 local function xtime(a)
@@ -292,13 +274,13 @@ local function expand_key(key)
             local first = temp[1]
 
             temp = {
-                SBOX[temp[2]], SBOX[temp[3]], SBOX[temp[4]], SBOX[first]
+                SBOX[temp[2] + 1], SBOX[temp[3] + 1], SBOX[temp[4] + 1], SBOX[first + 1]
             }
 
             temp[1] = xor8(temp[1], rcon(math.floor(i / nk)))
         elseif nk > 6 and i % nk == 4 then
             temp = {
-                SBOX[temp[1]], SBOX[temp[2]], SBOX[temp[3]], SBOX[temp[4]]
+                SBOX[temp[1] + 1], SBOX[temp[2] + 1], SBOX[temp[3] + 1], SBOX[temp[4] + 1]
             }
         end
 
@@ -338,7 +320,7 @@ end
 
 local function sub_bytes(state, table_bytes)
     for i = 1, 16 do
-        state[i] = table_bytes[state[i]]
+        state[i] = table_bytes[state[i] + 1]
     end
 end
 
@@ -738,7 +720,7 @@ local function limbs_to_bytes(limbs)
         table.insert(hex, string.format("%04x", limbs[i]))
     end
 
-    return bytes_from_hex(table.concat(hex))
+    return str.from_bytes(str.decode("hex", table.concat(hex)))
 end
 
 local P  = limbs_from_hex("ffffffff00000001000000000000000000000000ffffffffffffffffffffffff")
@@ -1161,7 +1143,7 @@ local function parse_uncompressed_point(pub_uncompressed)
 end
 
 local function public_key_der_b64(pub_uncompressed)
-    local prefix = bytes_from_hex("3059301306072a8648ce3d020106082a8648ce3d030107034200")
+    local prefix = str.from_bytes(str.decode("hex", "3059301306072a8648ce3d020106082a8648ce3d030107034200"))
 
     return str.encode("base64", prefix .. pub_uncompressed)
 end

@@ -25,3 +25,17 @@ ru = "Silver Palace не установлена. Нажмите для уста�
 [game_outdated]
 en = "Silver Palace needs an update. Click to update"
 ru = "Silver Palace требует обновления. Нажмите для обновления"
+
+# ----------------------------- Settings -----------------------------
+
+[downloader_settings_title]
+en = "Downloader"
+ru = "Загрузчик"
+
+[downloader_settings_max_parallel_downloads_title]
+en = "Maximal parallel downloads"
+ru = "Количество параллельных загрузок"
+
+[downloader_settings_max_parallel_downloads_description]
+en = "Maximal amount of game chunks downloaded in parallel."
+ru = "Наибольшее число фрагментов игры, загружаемых одновременно."

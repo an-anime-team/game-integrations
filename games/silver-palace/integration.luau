@@ -54,14 +54,8 @@ end
 
 ----------------------------- helpers -----------------------------
 
-local __crypto = nil
-
-local function crypto()
-    if not __crypto then
-        __crypto = import("crypto")
-    end
-
-    return __crypto
+local function crypto(): any
+    return import("crypto")
 end
 
 local function ensure_dir(dir_path: string)
@@ -327,9 +321,21 @@ end
 
 ----------------------------- download -----------------------------
 
-local MAX_PARALLEL_DOWNLOADS = 4
+local DEFAULT_MAX_PARALLEL_DOWNLOADS = 4
+local MAX_PARALLEL_VERIFICATIONS = 4
 
-local function download_chunks(chunks: { any }, node: string, target_dir: string, updater: any)
+local function download_chunks(
+    chunks: { any },
+    node: string,
+    target_dir: string,
+    updater: any,
+    max_parallel_downloads: number?
+)
+    local parallel_downloads = math.max(
+        1,
+        tonumber(max_parallel_downloads) or DEFAULT_MAX_PARALLEL_DOWNLOADS
+    )
+
     ensure_dir(target_dir)
 
     local total_size = 0
@@ -344,7 +350,7 @@ local function download_chunks(chunks: { any }, node: string, target_dir: string
     local completed_size = 0
 
     local function start_next()
-        while #active < MAX_PARALLEL_DOWNLOADS and queue_index <= #chunks do
+        while #active < parallel_downloads and queue_index <= #chunks do
             local chunk = chunks[queue_index]
 
             queue_index += 1
@@ -408,25 +414,70 @@ local function verify_chunks(chunks: { any }, target_dir: string, updater: any)
     end
 
     local completed_size = 0
+    local queue_index = 1
+    local active = {}
 
-    for _, chunk in ipairs(chunks) do
-        local file_path = path.join(target_dir, chunk.file_name)
+    local function start_next()
+        while #active < MAX_PARALLEL_VERIFICATIONS and queue_index <= #chunks do
+            local chunk = chunks[queue_index]
 
-        if not fs.exists(file_path) then
-            error(`silver palace chunk is missing: {chunk.file_name}`)
+            queue_index += 1
+
+            local file_path = path.join(target_dir, chunk.file_name)
+
+            if not fs.exists(file_path) then
+                error(`silver palace chunk is missing: {chunk.file_name}`)
+            end
+
+            local expected_size = tonumber(chunk.size)
+
+            if expected_size and fs.metadata(file_path).length ~= expected_size then
+                fs.remove_file(file_path):await()
+
+                error(`silver palace chunk size mismatch: {chunk.file_name}`)
+            end
+
+            table.insert(active, {
+                chunk = chunk,
+                file_path = file_path,
+                promise = hash.digitize_file("md5", file_path)
+            })
+        end
+    end
+
+    start_next()
+
+    while #active > 0 do
+        for i = #active, 1, -1 do
+            local item = active[i]
+            local status, digest_bytes = item.promise:poll()
+
+            if status == nil then
+                error(`silver palace chunk md5 calculation aborted: {item.chunk.file_name}`)
+            end
+
+            if status then
+                local digest = str.encode("hex", digest_bytes)
+
+                if item.chunk.full_md5 and digest ~= string.lower(item.chunk.full_md5) then
+                    fs.remove_file(item.file_path):await()
+
+                    error(`silver palace chunk md5 mismatch: {item.chunk.file_name}`)
+                end
+
+                table.remove(active, i)
+
+                completed_size += tonumber(item.chunk.size) or 0
+
+                start_next()
+
+                updater(progress_updater("verifying_progress_gb", completed_size, total_size))
+            end
         end
 
-        local digest = str.encode("hex", hash.digitize_file("md5", file_path):await())
-
-        if chunk.full_md5 and digest ~= string.lower(chunk.full_md5) then
-            fs.remove_file(file_path):await()
-
-            error(`silver palace chunk md5 mismatch: {chunk.file_name}`)
+        if #active > 0 then
+            task.sleep(100):await()
         end
-
-        completed_size += tonumber(chunk.size) or 0
-
-        updater(progress_updater("verifying_progress_gb", completed_size, total_size))
     end
 end
 
@@ -439,7 +490,9 @@ local function concat_chunks(chunks: { any }, target_dir: string, output_path: s
 
     for _, chunk in ipairs(chunks) do
         local input_path = path.join(target_dir, chunk.file_name)
-        local input_handle = fs.open(input_path, { read = true })
+        local input_handle = if versions.runtime == "0.4.0"
+            then fs.open(input_path, { read = true })
+            else fs.open(input_path, { read = true, write = true })
 
         while true do
             local data = fs.read(input_handle)
@@ -488,7 +541,11 @@ end
 
 ----------------------------- pipelines -----------------------------
 
-local function get_game_actions_pipeline(installed_version: string?, retried: boolean?): any
+local function get_game_actions_pipeline(
+    installed_version: string?,
+    max_parallel_downloads: number?,
+    retried: boolean?
+): any
     local data = get_game_data(installed_version or "0")
     local strategy = data.updateStrategy and data.updateStrategy.type or "NONE"
 
@@ -504,7 +561,7 @@ local function get_game_actions_pipeline(installed_version: string?, retried: bo
         end
 
         -- No local version to diff from
-        return get_game_actions_pipeline(nil, true)
+        return get_game_actions_pipeline(nil, max_parallel_downloads, true)
     end
 
     local target_version = data.version and data.version.current or "0"
@@ -542,7 +599,7 @@ local function get_game_actions_pipeline(installed_version: string?, retried: bo
                     else (manifest.version or target_version)
             }
 
-            download_chunks(chunks, node, temp_dir, updater)
+            download_chunks(chunks, node, temp_dir, updater, max_parallel_downloads)
         end
     })
 
@@ -723,7 +780,7 @@ local function build_launch_info(proton: any, installed_version: string)
                 fs.remove_file(link_path):await()
             end
 
-            fs.symlink(link_path, DATA_DIR):await()
+            fs.symlink(DATA_DIR, link_path):await()
         else
             process.exec("ln", { "-sfn", DATA_DIR, link_path }):await()
         end
@@ -809,7 +866,27 @@ return function()
         if not __settings then
             __settings = import("settings")({
                 game = GAME,
-                layout = {}
+                layout = {
+                    {
+                        name = "downloader",
+                        title = i18n("downloader_settings_title"),
+                        entries = {
+                            {
+                                name = "max_parallel_downloads",
+                                title = i18n("downloader_settings_max_parallel_downloads_title"),
+                                description = i18n("downloader_settings_max_parallel_downloads_description"),
+                                reactivity = "none",
+                                entry = {
+                                    format = "number",
+                                    min = 1,
+                                    max = 64,
+                                    step = 1,
+                                    default = 4
+                                }
+                            }
+                        }
+                    }
+                }
             })
         end
 
@@ -878,7 +955,15 @@ return function()
                     installed_version = nil
                 end
 
-                local ok, pipeline = pcall(get_game_actions_pipeline, installed_version)
+                local max_parallel_downloads = tonumber(
+                    settings.get_property("downloader.max_parallel_downloads")
+                )
+
+                local ok, pipeline = pcall(
+                    get_game_actions_pipeline,
+                    installed_version,
+                    max_parallel_downloads
+                )
 
                 if not ok then
                     dbg("silver palace: failed to get actions pipeline", pipeline)

@@ -18,7 +18,7 @@ and screenshots [1](https://image.api.playstation.com/vulcan/ap/rnd/202612/0306/
 [2](https://image.api.playstation.com/vulcan/ap/rnd/202610/3111/c567001827fc4709f28e0d5cc49597e2907aa0777b278493.jpg),
 [3](https://image.api.playstation.com/vulcan/ap/rnd/202610/3111/44806bccdf0241fefad6f9eaef521c0b56812ed8d43068a0.jpg).
 
-Integration: GPL-3.0-or-later. This work started from pull request #38 by
-@elleqt and uses direct game download/launch support based on work from @catgirl.uwu
+Integration: GPL-3.0-or-later.
+Uses direct game download/launch support based on work from https://dawn.wine/lily
 Generative AI was used to develop this integration.
-For support, mention @elleqt in the [issue tracker](https://github.com/an-anime-team/game-integrations/issues).
+For support, mention @dy-tea in the [issue tracker](https://github.com/an-anime-team/game-integrations/issues).

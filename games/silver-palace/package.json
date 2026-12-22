@@ -8,7 +8,10 @@
         "nixos-command-wrapper": "https://raw.githubusercontent.com/an-anime-team/game-integrations/refs/heads/master/packages/nixos-command-wrapper/v0/nixos-command-wrapper.luau",
         "locales": "locales.toml",
         "crypto": "crypto.luau",
-        "shmlaunch-src": "shmlaunch.exe"
+        "shmlaunch-src": {
+            "uri": "shmlaunch.exe",
+            "hash": "8orpeielv1m57s1mfovll1m2g8"
+        }
     },
     "outputs": {
         "integration": "integration.luau"
