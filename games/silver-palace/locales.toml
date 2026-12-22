@@ -1,0 +1,27 @@
+# ----------------------------- Pipelines -----------------------------
+
+[install_game_description]
+en = "Download and install Silver Palace {version}"
+ru = "Загрузить и установить Silver Palace {version}"
+
+[update_game_description]
+en = "Update Silver Palace from {current} to {version}"
+ru = "Обновить Silver Palace с {current} до {version}"
+
+[verify_game_files_title]
+en = "Verify game files"
+ru = "Проверка файлов игры"
+
+[finalize_install_title]
+en = "Finalize installation"
+ru = "Завершение установки"
+
+# ----------------------------- Errors -----------------------------
+
+[game_not_installed]
+en = "Silver Palace is not installed. Click to install"
+ru = "Silver Palace не установлена. Нажмите для установки"
+
+[game_outdated]
+en = "Silver Palace needs an update. Click to update"
+ru = "Silver Palace требует обновления. Нажмите для обновления"

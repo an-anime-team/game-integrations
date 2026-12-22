@@ -5,11 +5,14 @@
 | # | Hash                         | Name                                         |
 | - | ---------------------------- | -------------------------------------------- |
 | 1 | `7r18ch5gxih31cy45h10y7h8m3` | [NIKKE v0.3.1](games/nikke/integration.luau) |
+| 2 | `7rc7l66h7w6r1k1vpwig9imkpr` | [Silver Palace v0.2.0](games/silver-palace/integration.luau) |
 
 1. Current NIKKE integration uses "fake game installation" trick. Instead of
    handling game itself, it downloads official launcher to prepared wine prefix
    and asks user to perform game installation through the launcher. Thus it
    requires `process_api` to run the official installer.
+2. Silver Palace integration requires `process_api` to create a symbolic link as a fallback to the
+  `fs.symlink` call, can be removed in the future.
 
 ## Packages
 

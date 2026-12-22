@@ -36,6 +36,10 @@
         {
             "url": "https://raw.githubusercontent.com/an-anime-team/game-integrations/refs/heads/master/games/factorio/manifest.json",
             "featured": false
+        },
+        {
+            "url": "https://raw.githubusercontent.com/an-anime-team/game-integrations/refs/heads/master/games/silver-palace/manifest.json",
+            "featured": true
         }
     ]
 }
