@@ -985,7 +985,29 @@ return function()
 
         components = {
             get_layout = function(variant: GameVariant)
-                return proton.components.get_layout(variant)
+                local components = {
+                    {
+                        entries = {
+                            {
+                                name = "game",
+                                title = i18n("game"),
+                                locked = true,
+                                values = {
+                                    {
+                                        title = i18n("version"),
+                                        value = read_installed_version()
+                                            or i18n("game_not_installed_title")
+                                    }
+                                }
+                            }
+                        }
+                    } :: any
+                }
+
+                return iter({})
+                    .chain(components)
+                    .chain(proton.components.get_layout(variant))
+                    .collect()
             end,
 
             get_enabled = function(name: string)
@@ -997,7 +1019,13 @@ return function()
             end,
 
             uninstall = function(variant: GameVariant, component: string, updater: any)
-                proton.components.uninstall(variant, component, updater)
+                if component == "game" then
+                    if fs.exists(GAME_DIR) then
+                        fs.remove_dir(GAME_DIR):await()
+                    end
+                else
+                    proton.components.uninstall(variant, component, updater)
+                end
             end
         },
 
