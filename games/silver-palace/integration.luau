@@ -54,10 +54,6 @@ end
 
 ----------------------------- helpers -----------------------------
 
-local function crypto(): any
-    return import("crypto")
-end
-
 local function ensure_dir(dir_path: string)
     if not fs.exists(dir_path) then
         fs.create_dir(dir_path):await()
@@ -126,7 +122,7 @@ local function get_udid(): string
     if not cached_udid or #cached_udid < 32 then
         ensure_dir(DATA_DIR)
 
-        cached_udid = str.encode("hex", crypto().random_bytes(18))
+        cached_udid = str.encode("hex", import("crypto").random_bytes(18))
         fs.write_file(UDID_FILE, cached_udid):await()
     end
 
@@ -145,7 +141,7 @@ local function get_launch_id(): string
     if not cached_launch_id or #cached_launch_id < 16 then
         ensure_dir(DATA_DIR)
 
-        cached_launch_id = str.encode("hex", crypto().random_bytes(16))
+        cached_launch_id = str.encode("hex", import("crypto").random_bytes(16))
         fs.write_file(LAUNCH_ID_FILE, cached_launch_id):await()
     end
 
@@ -182,7 +178,7 @@ local __lys_session = nil
 
 local function lys_post(path_part: string, body: any, extra_headers: { [string]: string }?)
     if not __lys_session then
-        __lys_session = crypto().new_lys_session("launch-server", SERVER_PUBKEY)
+        __lys_session = import("crypto").new_lys_session("launch-server", SERVER_PUBKEY)
     end
 
     local game_version = extra_headers and extra_headers["X-Game-Version"] or "0"
@@ -304,7 +300,7 @@ local function fetch_manifest(node: string, manifest_info: any): any
         end
     end
 
-    local plain = crypto().decode_manifest(body)
+    local plain = import("crypto").decode_manifest(body)
 
     return str.decode("json", plain)
 end
@@ -322,7 +318,7 @@ end
 ----------------------------- download -----------------------------
 
 local DEFAULT_MAX_PARALLEL_DOWNLOADS = 4
-local MAX_PARALLEL_VERIFICATIONS = 4
+local DEFAULT_MAX_PARALLEL_VERIFICATIONS = 4
 
 local function download_chunks(
     chunks: { any },
@@ -406,7 +402,17 @@ local function download_chunks(
     updater(progress_updater("downloading_progress_gb", total_size, total_size))
 end
 
-local function verify_chunks(chunks: { any }, target_dir: string, updater: any)
+local function verify_chunks(
+    chunks: { any },
+    target_dir: string,
+    updater: any,
+    max_parallel_verifications: number?
+)
+    local parallel_verifications = math.max(
+        1,
+        tonumber(max_parallel_verifications) or DEFAULT_MAX_PARALLEL_VERIFICATIONS
+    )
+
     local total_size = 0
 
     for _, chunk in ipairs(chunks) do
@@ -418,7 +424,7 @@ local function verify_chunks(chunks: { any }, target_dir: string, updater: any)
     local active = {}
 
     local function start_next()
-        while #active < MAX_PARALLEL_VERIFICATIONS and queue_index <= #chunks do
+        while #active < parallel_verifications and queue_index <= #chunks do
             local chunk = chunks[queue_index]
 
             queue_index += 1
@@ -544,6 +550,7 @@ end
 local function get_game_actions_pipeline(
     installed_version: string?,
     max_parallel_downloads: number?,
+    max_parallel_verifications: number?,
     retried: boolean?
 ): any
     local data = get_game_data(installed_version or "0")
@@ -561,7 +568,7 @@ local function get_game_actions_pipeline(
         end
 
         -- No local version to diff from
-        return get_game_actions_pipeline(nil, max_parallel_downloads, true)
+        return get_game_actions_pipeline(nil, max_parallel_downloads, max_parallel_verifications, true)
     end
 
     local target_version = data.version and data.version.current or "0"
@@ -611,7 +618,7 @@ local function get_game_actions_pipeline(
                 error("silver palace download info is not prepared")
             end
 
-            verify_chunks(prepared.chunks, prepared.temp_dir, updater)
+            verify_chunks(prepared.chunks, prepared.temp_dir, updater, max_parallel_verifications)
         end
     })
 
@@ -763,9 +770,9 @@ local function build_launch_info(proton: any, installed_version: string)
         end
     end
 
-    local mapping_name = "SilverPalace_" .. string.gsub(crypto().uuid4(), "-", "")
+    local mapping_name = "SilverPalace_" .. string.gsub(import("crypto").uuid4(), "-", "")
     local timestamp = system.local_time("[year]-[month]-[day] [hour]:[minute]:[second]") .. ".000"
-    local ticket = "|||" .. timestamp .. "|" .. crypto().sign_key()
+    local ticket = "|||" .. timestamp .. "|" .. import("crypto").sign_key()
 
     -- Point G: to DATA_DIR in the wine prefix
     local dosdevices_dir = path.join(proton.prefix.path, "pfx", "dosdevices")
@@ -799,7 +806,7 @@ local function build_launch_info(proton: any, installed_version: string)
         DeviceUDID = get_udid()
     }
 
-    local payload_b64 = crypto().aes_encrypt_b64(str.encode("json", payload))
+    local payload_b64 = import("crypto").aes_encrypt_b64(str.encode("json", payload))
 
     if #payload_b64 >= SHARED_MEMORY_SIZE then
         error(`silver palace launch payload is too large: {#payload_b64} bytes`)
@@ -808,7 +815,7 @@ local function build_launch_info(proton: any, installed_version: string)
     local game_exe = windows_game_dir .. "\\SilverPalace\\Binaries\\Win64\\SilverPalaceClient-Win64-Shipping.exe"
     local args = {
         game_exe,
-        "-Key=" .. crypto().aes_encrypt_b64(mapping_name),
+        "-Key=" .. import("crypto").aes_encrypt_b64(mapping_name),
         "-ClickId="
     }
 
@@ -875,6 +882,25 @@ return function()
                                 name = "max_parallel_downloads",
                                 title = i18n("downloader_settings_max_parallel_downloads_title"),
                                 description = i18n("downloader_settings_max_parallel_downloads_description"),
+                                reactivity = "none",
+                                entry = {
+                                    format = "number",
+                                    min = 1,
+                                    max = 64,
+                                    step = 1,
+                                    default = 4
+                                }
+                            }
+                        }
+                    },
+                    {
+                        name = "verifier",
+                        title = i18n("verifier_settings_title"),
+                        entries = {
+                            {
+                                name = "max_parallel_verifications",
+                                title = i18n("verifier_settings_max_parallel_verifications_title"),
+                                description = i18n("verifier_settings_max_parallel_verifications_description"),
                                 reactivity = "none",
                                 entry = {
                                     format = "number",
@@ -959,10 +985,15 @@ return function()
                     settings.get_property("downloader.max_parallel_downloads")
                 )
 
+                local max_parallel_verifications = tonumber(
+                    settings.get_property("verifier.max_parallel_verifications")
+                )
+
                 local ok, pipeline = pcall(
                     get_game_actions_pipeline,
                     installed_version,
-                    max_parallel_downloads
+                    max_parallel_downloads,
+                    max_parallel_verifications
                 )
 
                 if not ok then

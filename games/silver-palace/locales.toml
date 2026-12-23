@@ -39,3 +39,15 @@ ru = "Количество параллельных загрузок"
 [downloader_settings_max_parallel_downloads_description]
 en = "Maximal amount of game chunks downloaded in parallel."
 ru = "Наибольшее число фрагментов игры, загружаемых одновременно."
+
+[verifier_settings_title]
+en = "Verifier"
+ru = "Проверка файлов"
+
+[verifier_settings_max_parallel_verifications_title]
+en = "Maximal parallel verifications"
+ru = "Количество параллельных проверок"
+
+[verifier_settings_max_parallel_verifications_description]
+en = "Maximal amount of game chunks verified in parallel."
+ru = "Наибольшее число фрагментов игры, проверяемых одновременно."
