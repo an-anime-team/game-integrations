@@ -126,7 +126,7 @@ local function get_udid(): string
         fs.write_file(UDID_FILE, cached_udid):await()
     end
 
-    return cached_udid :: string
+    return cached_udid
 end
 
 local function get_launch_id(): string
@@ -145,7 +145,7 @@ local function get_launch_id(): string
         fs.write_file(LAUNCH_ID_FILE, cached_launch_id):await()
     end
 
-    return cached_launch_id :: string
+    return cached_launch_id
 end
 
 local function read_installed_version(): string?
@@ -873,24 +873,18 @@ return function()
                                     step = 1,
                                     default = 4
                                 }
-                            }
-                        }
-                    },
-                    {
-                        name = "verifier",
-                        title = i18n("verifier_settings_title"),
-                        entries = {
+                            },
                             {
                                 name = "max_parallel_verifications",
-                                title = i18n("verifier_settings_max_parallel_verifications_title"),
-                                description = i18n("verifier_settings_max_parallel_verifications_description"),
+                                title = i18n("downloader_settings_max_parallel_verifications_title"),
+                                description = i18n("downloader_settings_max_parallel_verifications_description"),
                                 reactivity = "none",
                                 entry = {
                                     format = "number",
                                     min = 1,
                                     max = 64,
                                     step = 1,
-                                    default = 4
+                                    default = 8
                                 }
                             }
                         }

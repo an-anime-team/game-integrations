@@ -5,7 +5,7 @@
 | # | Hash                         | Name                                         |
 | - | ---------------------------- | -------------------------------------------- |
 | 1 | `7r18ch5gxih31cy45h10y7h8m3` | [NIKKE v0.3.1](games/nikke/integration.luau) |
-| 2 | `26ibigixzrckqjx346xsbxansc` | [Silver Palace v0.2.0](games/silver-palace/integration.luau) |
+| 2 | `7awgfhihdsbjcfgxz10v9p96sx` | [Silver Palace v0.2.0](games/silver-palace/integration.luau) |
 
 1. Current NIKKE integration uses "fake game installation" trick. Instead of
    handling game itself, it downloads official launcher to prepared wine prefix
