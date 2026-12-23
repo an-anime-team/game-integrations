@@ -24,7 +24,7 @@ local SHARED_MEMORY_SIZE = 0x800
 
 local DATA_DIR: string = path.persist_dir(GAME)
 local GAME_DIR: string = path.join(DATA_DIR, "game")
-local GAME_VERSION_FILE: string = path.join(GAME_DIR, "SilverPalace", "Saved", "Version", "Version.txt")
+local GAME_VERSION_FILE: string = path.join(GAME_DIR, "SilverPalace", "Content", "Paks", "version.txt")
 local UDID_FILE: string = path.join(DATA_DIR, "udid")
 local LAUNCH_ID_FILE: string = path.join(DATA_DIR, "launch_id")
 local ONE_TIME_PARAMS_FILE: string = path.join(DATA_DIR, "one_time_launch_flag")
@@ -154,6 +154,7 @@ local function read_installed_version(): string?
     end
 
     local version = str.trim(str.from_bytes(fs.read_file(GAME_VERSION_FILE):await()))
+    version = version:gsub("^version:%s*", "")
 
     if version == "" then
         return nil
@@ -920,7 +921,7 @@ return function()
                 if sandbox.data_dir then
                     DATA_DIR = sandbox.data_dir
                     GAME_DIR = path.join(DATA_DIR, "game")
-                    GAME_VERSION_FILE = path.join(GAME_DIR, "SilverPalace", "Saved", "Version", "Version.txt")
+                    GAME_VERSION_FILE = path.join(GAME_DIR, "SilverPalace", "Content", "Paks", "version.txt")
                     UDID_FILE = path.join(DATA_DIR, "udid")
                     LAUNCH_ID_FILE = path.join(DATA_DIR, "launch_id")
                     ONE_TIME_PARAMS_FILE = path.join(DATA_DIR, "one_time_launch_flag")
