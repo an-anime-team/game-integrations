@@ -74,16 +74,16 @@ end
 
 -- The game fails to read some files when its path is too long on Z:
 -- (for example Z:\home\...). The launcher hands out the game through a
--- short S: drive mapped to DATA_DIR in the wine prefix instead.
-local S_DRIVE = "S:"
+-- short G: drive mapped to DATA_DIR in the wine prefix instead.
+local G_DRIVE = "G:"
 
 local function unix_to_wine_path(p: string): string
     local prefix = DATA_DIR .. "/"
 
     if p == DATA_DIR then
-        return S_DRIVE .. "\\"
+        return G_DRIVE .. "\\"
     elseif p:sub(1, #prefix) == prefix then
-        return S_DRIVE .. "\\" .. string.gsub(p:sub(#prefix + 1), "/", "\\")
+        return G_DRIVE .. "\\" .. string.gsub(p:sub(#prefix + 1), "/", "\\")
     end
 
     return "Z:" .. string.gsub(p, "/", "\\")
@@ -767,11 +767,11 @@ local function build_launch_info(proton: any, installed_version: string)
     local timestamp = system.local_time("[year]-[month]-[day] [hour]:[minute]:[second]") .. ".000"
     local ticket = "|||" .. timestamp .. "|" .. crypto().sign_key()
 
-    -- Point S: to DATA_DIR in the wine prefix
+    -- Point G: to DATA_DIR in the wine prefix
     local dosdevices_dir = path.join(proton.prefix.path, "pfx", "dosdevices")
 
     if fs.exists(dosdevices_dir) then
-        local link_path = path.join(dosdevices_dir, "s:")
+        local link_path = path.join(dosdevices_dir, "g:")
 
         if fs.symlink then
             local meta_ok, metadata = pcall(fs.metadata, link_path)
@@ -780,7 +780,7 @@ local function build_launch_info(proton: any, installed_version: string)
                 fs.remove_file(link_path):await()
             end
 
-            fs.symlink(DATA_DIR, link_path):await()
+            fs.symlink(link_path, DATA_DIR):await()
         else
             process.exec("ln", { "-sfn", DATA_DIR, link_path }):await()
         end
