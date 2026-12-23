@@ -177,8 +177,8 @@ local function proton_list_downloaded_versions(): {ProtonVersionsGroup}
                     if entry.name == version.name then
                         local group_index = nil
 
-                        for i, group in ipairs(versions) do
-                            if group.name == group.name then
+                        for i, stored_group in ipairs(versions) do
+                            if stored_group.name == group.name then
                                 group_index = i
 
                                 break
@@ -385,7 +385,7 @@ return function(options: Options?)
 
     if reset_selected_proton then
         selected_proton_group_name = __versions[1].name
-        selected_proton_version_name = __versions[1].versions[1].name
+        selected_proton_version_name = "latest"
 
         settings_set_property("proton_group_name", selected_proton_group_name)
         settings_set_property("proton_version_name", selected_proton_version_name)
@@ -810,7 +810,7 @@ return function(options: Options?)
                         is_proton_group_name_valid = true
 
                         selected_proton_group_name = group.name
-                        selected_proton_version_name = group.versions[1].name
+                        selected_proton_version_name = "latest"
 
                         settings_set_property("proton_group_name", selected_proton_group_name)
                         settings_set_property("proton_version_name", selected_proton_version_name)
@@ -826,7 +826,7 @@ return function(options: Options?)
                 -- then replace it by the first available one.
                 if not is_proton_group_name_valid then
                     selected_proton_group_name = available_proton_versions[1].name
-                    selected_proton_version_name = available_proton_versions[1].versions[1].name
+                    selected_proton_version_name = "latest"
 
                     settings_set_property("proton_group_name", selected_proton_group_name)
                     settings_set_property("proton_version_name", selected_proton_version_name)
@@ -854,9 +854,9 @@ return function(options: Options?)
                         end
 
                         -- If there's no proton version with selected name then
-                        -- replace it by the first available one.
+                        -- reset it to the latest available one.
                         if not found then
-                            selected_proton_version_name = group.versions[1].name
+                            selected_proton_version_name = "latest"
 
                             settings_set_property("proton_version_name", selected_proton_version_name)
                         else
