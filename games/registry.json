@@ -26,6 +26,10 @@
             "featured": true
         },
         {
+            "url": "http://127.0.0.1:8080/games/silver-palace/manifest.json",
+            "featured": true
+        },
+        {
             "url": "http://127.0.0.1:8080/games/hi3/manifest.json",
             "featured": false
         },
