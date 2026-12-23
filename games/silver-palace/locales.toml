@@ -12,10 +12,6 @@ ru = "Обновить Silver Palace с {current} до {version}"
 en = "Verify game files"
 ru = "Проверка файлов игры"
 
-[finalize_install_title]
-en = "Finalize installation"
-ru = "Завершение установки"
-
 # ----------------------------- Errors -----------------------------
 
 [game_not_installed]

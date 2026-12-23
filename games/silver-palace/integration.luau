@@ -24,7 +24,7 @@ local SHARED_MEMORY_SIZE = 0x800
 
 local DATA_DIR: string = path.persist_dir(GAME)
 local GAME_DIR: string = path.join(DATA_DIR, "game")
-local VERSION_FILE: string = path.join(DATA_DIR, "version")
+local GAME_VERSION_FILE: string = path.join(GAME_DIR, "SilverPalace", "Saved", "Version", "Version.txt")
 local UDID_FILE: string = path.join(DATA_DIR, "udid")
 local LAUNCH_ID_FILE: string = path.join(DATA_DIR, "launch_id")
 local ONE_TIME_PARAMS_FILE: string = path.join(DATA_DIR, "one_time_launch_flag")
@@ -149,23 +149,17 @@ local function get_launch_id(): string
 end
 
 local function read_installed_version(): string?
-    if not fs.exists(VERSION_FILE) then
+    if not fs.exists(GAME_VERSION_FILE) then
         return nil
     end
 
-    local version = str.trim(str.from_bytes(fs.read_file(VERSION_FILE):await()))
+    local version = str.trim(str.from_bytes(fs.read_file(GAME_VERSION_FILE):await()))
 
     if version == "" then
         return nil
     end
 
     return version
-end
-
-local function write_installed_version(version: string)
-    ensure_dir(DATA_DIR)
-
-    fs.write_file(VERSION_FILE, str.trim(version)):await()
 end
 
 local function is_game_installed(): boolean
@@ -668,18 +662,6 @@ local function get_game_actions_pipeline(
         end
     })
 
-    table.insert(pipeline_actions, {
-        title = i18n("finalize_install_title"),
-
-        perform = function()
-            if not prepared then
-                error("silver palace download info is not prepared")
-            end
-
-            write_installed_version(prepared.target_version)
-        end
-    })
-
     return {
         title = if is_incremental
             then i18n("update_game_title")
@@ -938,7 +920,7 @@ return function()
                 if sandbox.data_dir then
                     DATA_DIR = sandbox.data_dir
                     GAME_DIR = path.join(DATA_DIR, "game")
-                    VERSION_FILE = path.join(DATA_DIR, "version")
+                    GAME_VERSION_FILE = path.join(GAME_DIR, "SilverPalace", "Saved", "Version", "Version.txt")
                     UDID_FILE = path.join(DATA_DIR, "udid")
                     LAUNCH_ID_FILE = path.join(DATA_DIR, "launch_id")
                     ONE_TIME_PARAMS_FILE = path.join(DATA_DIR, "one_time_launch_flag")
