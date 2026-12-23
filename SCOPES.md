@@ -12,7 +12,7 @@
    and asks user to perform game installation through the launcher. Thus it
    requires `process_api` to run the official installer.
 2. Silver Palace integration requires `process_api` to create a symbolic link as a fallback to the
-  `fs.symlink` call, can be removed in the future.
+   `fs.symlink` call, can be removed in the future.
 
 ## Packages
 
