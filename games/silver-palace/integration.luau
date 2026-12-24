@@ -482,45 +482,11 @@ local function verify_chunks(
     end
 end
 
-local function concat_chunks(chunks: { any }, target_dir: string, output_path: string)
-    local output_handle = fs.open(output_path, {
-        create = true,
-        overwrite = true,
-        write = true
-    })
-
-    for _, chunk in ipairs(chunks) do
-        local input_path = path.join(target_dir, chunk.file_name)
-        local input_handle = if versions.runtime == "0.4.0"
-            then fs.open(input_path, { read = true })
-            else fs.open(input_path, { read = true, write = true })
-
-        while true do
-            local data = fs.read(input_handle)
-
-            if not data then
-                break
-            end
-
-            if #data > 0 then
-                fs.write(output_handle, data)
-            end
-        end
-
-        fs.close(input_handle)
-    end
-
-    fs.close(output_handle)
-end
-
 local function extract_chunks(chunks: { any }, target_dir: string, updater: any)
     ensure_dir(GAME_DIR)
 
-    local combined_path = path.join(target_dir, "silver_palace_combined.zip")
-
-    concat_chunks(chunks, target_dir, combined_path)
-
-    local archive_handle = archive.open(combined_path, "zip")
+    local first_chunk_path = path.join(target_dir, chunks[1].file_name)
+    local archive_handle = archive.open(first_chunk_path, "7z")
     local extracted = archive.extract(archive_handle, GAME_DIR, function(current: number, total: number)
         updater(progress_updater("extracting_progress_gb", current, total))
     end)
@@ -528,12 +494,8 @@ local function extract_chunks(chunks: { any }, target_dir: string, updater: any)
     archive.close(archive_handle)
 
     if not extracted then
-        fs.remove(combined_path):await()
-
         error("failed to extract silver palace archive")
     end
-
-    fs.remove(combined_path):await()
 end
 
 local function get_temp_dir(version: string): string
