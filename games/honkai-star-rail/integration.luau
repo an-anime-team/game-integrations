@@ -397,6 +397,7 @@ local function get_update_game_pipeline(
     options: {
         edition: GameEdition;
         from_version: string;
+        to_version: string?;
         threads: number?;
         target_memory_usage: number?;
         max_parallel_streams: number?;
@@ -428,6 +429,7 @@ local function get_update_game_pipeline(
                         game_dir = GAME_DIR[options.edition],
 
                         from_version = options.from_version,
+                        to_version = options.to_version,
                         threads = options.threads,
                         target_memory_usage = options.target_memory_usage,
                         max_parallel_streams = options.max_parallel_streams,
@@ -634,7 +636,7 @@ local function get_update_game_pipeline(
                             future = nil
 
                             progress.fetch_info = true
-                            progress.repairer_verify.finished = true
+                            progress.updater_verify.finished = true
                             progress.updater_download.finished = true
                             progress.updater_patch.finished = true
                             progress.repairer_verify.finished = true
@@ -927,10 +929,11 @@ return function()
 
                 -- Get pipeline to update game files if version is outdated.
                 -- TODO: support pre-downloads.
-                if game_version ~= game_versions[1].version then
+                if game_version ~= game_versions[i].version then
                     return get_update_game_pipeline(sophon_tools, {
                         edition = variant.edition,
                         from_version = game_version,
+                        to_version = game_versions[i].version,
                         threads = settings.get_property("sophon_tools.threads"),
                         target_memory_usage = target_memory_usage,
                         max_parallel_streams = settings.get_property("sophon_tools.max_parallel_streams"),
@@ -1002,7 +1005,7 @@ return function()
                 updater: any
             )
                 if component == "game" then
-                    fs.remove(GAME_DIR[variant.edition]):await()
+                    fs.remove(GAME_DIR[variant.edition or "global"]):await()
                 elseif component == "sophon_tools_cache" then
                     sophon_tools.cache.clear():await()
                 else
