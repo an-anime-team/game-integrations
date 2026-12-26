@@ -1,4 +1,5 @@
 /.direnv
+/flake.lock
 
 # Ignore all markdowns except readme
 /*.md
