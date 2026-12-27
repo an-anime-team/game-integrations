@@ -48,6 +48,11 @@ local NIKKE_ASSETS_JS = `{NIKKE_SITE_BASE}/assets/aix-05184733.js`
 local NIKKE_MINILOADER_FILENAME = "nikkeminiloader.exe"
 local NIKKE_MINILOADER_URL = `{NIKKE_SITE_BASE}/{NIKKE_MINILOADER_FILENAME}`
 
+-- Domain registered by an unknown party on 2026-12-24 that the official launcher
+-- contacts at startup, blocked through WINE_BLOCK_HOSTS (also matches subdomains).
+-- https://gist.github.com/MotherSphere/0639d6dcbf40e2f522710e5e6c12653f
+local NIKKE_BLOCKED_HOSTS: string = "nikkelauncher.com"
+
 -- umu-launcher game identifier and lua-proton prefix folder name.
 local GAME_ID: string = "umu-nikke"
 local PREFIX_NAME: string = "goddess_of_victory_nikke"
@@ -389,7 +394,8 @@ local function get_game_installer_pipeline(
                         binary = installer_path,
                         args = {},
                         env = {
-                            PROTON_USE_WOW64 = "1"
+                            PROTON_USE_WOW64 = "1",
+                            WINE_BLOCK_HOSTS = NIKKE_BLOCKED_HOSTS
                         }
                     })
 
@@ -448,6 +454,9 @@ return function()
                     args = {},
                     env = {
                         PROTON_USE_WOW64 = "1",
+
+                        -- Block nikkelauncher.com, see NIKKE_BLOCKED_HOSTS.
+                        WINE_BLOCK_HOSTS = NIKKE_BLOCKED_HOSTS,
 
                         -- Fake XDG variables for umu-run and proton fixes.
                         XDG_DATA_HOME  = path.join(data_dir_path, "data"),

@@ -4,7 +4,7 @@
 
 | # | Hash                         | Name                                         |
 | - | ---------------------------- | -------------------------------------------- |
-| 1 | `7r18ch5gxih31cy45h10y7h8m3` | [NIKKE v0.3.1](games/nikke/integration.luau) |
+| 1 | `5kg1zbbmf8m6x2sg7mpp0qkrfn` | [NIKKE v0.3.1](games/nikke/integration.luau) |
 | 2 | `0pz37vm0kz2kmc82cm3xqvb7vc` | [Silver Palace v0.2.0](games/silver-palace/integration.luau) |
 
 1. Current NIKKE integration uses "fake game installation" trick. Instead of
