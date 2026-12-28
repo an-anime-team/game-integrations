@@ -44,6 +44,14 @@ zh = "Proton 版本"
 en = "Latest"
 ru = "Последняя"
 
+[settings_proton_dxvk_variant_title]
+en = "DXVK variant"
+ru = "Вариант DXVK"
+
+[settings_proton_wine_sync_title]
+en = "Wine events sync"
+ru = "Синхронизация событий Wine"
+
 [umu_launcher_missing_python3]
 en = "umu-launcher requires python3 to run the game"
 ru = "umu-launcher требует python3 для запуска игры"
