@@ -1,4 +1,4 @@
--- lua-proton v0.2.6
+-- lua-proton v0.2.7
 -- Copyright (C) 2026 Nikita Podvirnyi <krypt0nn@dawn.wine>
 --
 -- Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -667,6 +667,14 @@ return function(options: Options?)
                     umu_env["GAMEID"] = options.umu_launcher.game_id
                 end
 
+                local dxvk_variant = settings_get_property("proton_dxvk_variant")
+
+                if dxvk_variant == "sarek" then
+                    umu_env["PROTON_DXVK_SAREK"] = "1"
+                elseif dxvk_variant == "gplasync" then
+                    umu_env["PROTON_DXVK_GPLASYNC"] = "1"
+                end
+
                 launch_info.env = umu_env
 
                 return umu_launcher.umu.wrap(launch_info)
@@ -793,6 +801,13 @@ return function(options: Options?)
 
                 local selected_proton_group_name = settings_get_property("proton_group_name")
                 local selected_proton_version_name = settings_get_property("proton_version_name", true)
+                local selected_proton_dxvk_variant = settings_get_property("proton_dxvk_variant")
+
+                if not selected_proton_dxvk_variant then
+                    selected_proton_dxvk_variant = "standard"
+
+                    settings_set_property("proton_dxvk_variant", "standard")
+                end
 
                 local available_proton_versions = proton_list_available_versions()
 
@@ -878,7 +893,7 @@ return function(options: Options?)
                                     values = proton_groups,
                                     selected = selected_proton_group_name
                                 }
-                            },
+                            } :: any,
                             {
                                 name = "proton_version_name",
                                 title = i18n("settings_proton_version_name_title"),
@@ -887,8 +902,23 @@ return function(options: Options?)
                                     values = proton_versions,
                                     selected = selected_proton_version_name
                                 }
+                            },
+                            {
+                                name = "proton_dxvk_variant",
+                                title = i18n("settings_proton_dxvk_variant_title"),
+                                entry = {
+                                    format = "selector",
+                                    -- TODO: support supplying these values from
+                                    -- the user side, e.g. for custom protons.
+                                    values = {
+                                        { name = "standard", title = "Standard" },
+                                        { name = "sarek",    title = "Sarek"    },
+                                        { name = "gplasync", title = "Gplasync" }
+                                    },
+                                    selected = selected_proton_dxvk_variant
+                                }
                             }
-                        } :: {any}
+                        }
                     }
                 }
             end
