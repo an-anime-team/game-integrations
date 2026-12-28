@@ -1028,8 +1028,7 @@ return function()
                     }
                 }
 
-                return iter({})
-                    .chain(components)
+                return iter(components)
                     .chain(lua_proton.components.get_layout(variant))
                     .collect()
             end,

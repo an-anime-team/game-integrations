@@ -78,41 +78,27 @@ end
 
 local __settings = nil
 
-local function get_settings()
+local function settings_get_property(key: string): any
     if not __settings then
-        local iter = import("iterable")
-
-        __settings = import("settings")({
-            game = "voices_of_the_void",
-            layout = {
-                game = {
-                    title = i18n("game"),
-                    entries = {
-                        version = {
-                            title = i18n("game_version"),
-                            entry = {
-                                format = "enum",
-
-                                values = iter(list_game_versions())
-                                    .fold({}, function(values, info)
-                                        table.insert(values, {
-                                            name = info.version,
-                                            title = info.title
-                                        })
-
-                                        return values
-                                    end),
-
-                                default = last_game_version().version
-                            }
-                        }
-                    }
-                }
-            }
-        })
+        __settings = import("settings")("voices_of_the_void")
     end
 
-    return __settings
+    local value = __settings.get_property(key)
+
+    -- Default selected game version to the latest available one.
+    if key == "game.version" and not value then
+        return last_game_version().version
+    end
+
+    return value
+end
+
+local function settings_set_property(key: string, value: any)
+    if not __settings then
+        __settings = import("settings")("voices_of_the_void")
+    end
+
+    return __settings.set_property(key, value)
 end
 
 ----------------------------- game installation -----------------------------
@@ -136,9 +122,7 @@ local function is_game_installed(): boolean
         return false
     end
 
-    local settings = get_settings()
-
-    return version == settings.get_property("game.version")
+    return version == settings_get_property("game.version")
 end
 
 ----------------------------- integration -----------------------------
@@ -146,16 +130,14 @@ end
 return function()
     local iter = import("iterable")
 
-    local settings = get_settings()
-
     local lua_proton = import("lua-proton").proton({
         prefix = {
             name = "voices_of_the_void"
         },
 
         settings = {
-            get_property = settings.get_property,
-            set_property = settings.set_property
+            get_property = settings_get_property,
+            set_property = settings_set_property
         }
     })
 
@@ -247,7 +229,7 @@ return function()
                 end
 
                 -- Otherwise figure out the game installation pipeline.
-                local selected_game_version = settings.get_property("game.version")
+                local selected_game_version = settings_get_property("game.version")
 
                 local info = get_game_version_info(selected_game_version)
 
@@ -338,8 +320,15 @@ return function()
         },
 
         components = {
-            get_layout = function()
-                return {
+            get_layout = function(variant: GameVariant)
+                local game_version = get_game_version()
+                local game_version_info = game_version and get_game_version_info(game_version)
+
+                if game_version_info then
+                    game_version = game_version_info.title
+                end
+
+                local components = {
                     {
                         entries = {
                             {
@@ -349,40 +338,71 @@ return function()
                                 values = {
                                     {
                                         title = i18n("version"),
-                                        value = get_game_version() or i18n("game_not_installed_title")
+                                        value = game_version or i18n("game_not_installed_title")
                                     }
                                 }
                             }
                         }
                     }
                 }
+
+                return iter(components)
+                    .chain(lua_proton.components.get_layout(variant))
+                    .collect()
             end,
 
             get_enabled = function() return true end,
             set_enabled = function() end,
 
-            uninstall = function(variant: GameVariant, component: string)
+            uninstall = function(
+                variant: GameVariant,
+                component: string,
+                updater: any
+            )
                 if component == "game" and fs.exists(DATA_DIR_PATH) then
                     fs.remove_dir(DATA_DIR_PATH):await()
+                else
+                    lua_proton.components.uninstall(variant, component, updater)
                 end
             end
         },
 
         settings = {
             get_layout = function(variant: GameVariant)
-                return iter({})
-                    .chain(settings.get_layout(variant))
+                local settings = {
+                    {
+                        title = i18n("game"),
+                        entries = {
+                            {
+                                name = "game.version",
+                                title = i18n("game_version"),
+                                entry = {
+                                    format = "enum",
+
+                                    values = iter(list_game_versions())
+                                        .fold({}, function(values, info)
+                                            table.insert(values, {
+                                                name = info.version,
+                                                title = info.title
+                                            })
+
+                                            return values
+                                        end),
+
+                                    selected = settings_get_property("game.version")
+                                }
+                            }
+                        }
+                    }
+                }
+
+                return iter(settings)
                     .chain(lua_proton.settings.get_layout(variant))
                     .collect()
             end,
 
-            get_property = function(name: string): any
-                return settings.get_property(name)
-            end,
-
-            set_property = function(name: string, value: any)
-                settings.set_property(name, value)
-            end
+            get_property = settings_get_property,
+            set_property = settings_set_property
         }
     }
 end
