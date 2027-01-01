@@ -39,6 +39,17 @@ integrations repository, or join some of the community maintained ones. If your
 repository will be approved by our team - it can be listed in the official
 launcher's repository. Please contact us in Discord for more details.
 
+## Agents skill and AI policy
+
+[skill](./skill) directory provides a skill for AI agents for making new game
+integrations and packages. Try to use it if you're making contributions with AI.
+The skill lists common rules, best practices, examples, references API
+documentation and provides several python scripts useful for development.
+
+I ask you to learn the APIs and how to make game integrations yourself first,
+and use AI only for small edits, fixes, and reviews. Please do not use AI to
+create issues, PRs, or for communication with other maintainers.
+
 ## Local testing branch
 
 For much better development experience it's recommended to clone the repo 
