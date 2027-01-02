@@ -1,5 +1,5 @@
--- HSR integration v0.1.1
--- Copyright (C) 2026  Nikita Podvirnyi <krypt0nn@dawn.wine>
+-- HSR integration v0.2.0
+-- Copyright (C) 2026 - 2027  Nikita Podvirnyi <krypt0nn@dawn.wine>
 --
 -- This program is free software: you can redistribute it and/or modify
 -- it under the terms of the GNU General Public License as published by
@@ -89,6 +89,35 @@ local function get_settings()
         __settings = import("settings")({
             game = "honkai_star_rail",
             layout = {
+                {
+                    name = "graphics",
+                    title = i18n("graphics_settings_title"),
+                    entries = {
+                        {
+                            name = "fps_limit",
+                            title = i18n("graphics_settings_fps_limit_title"),
+                            reactivity = "none",
+                            entry = {
+                                format = "selector",
+                                values = {
+                                    {
+                                        name = "30",
+                                        title = "30 FPS"
+                                    },
+                                    {
+                                        name = "60",
+                                        title = "60 FPS"
+                                    },
+                                    {
+                                        name = "120",
+                                        title = "120 FPS"
+                                    }
+                                },
+                                default = "60"
+                            }
+                        } :: any
+                    }
+                },
                 {
                     name = "sophon_tools",
                     title = i18n("sophon_tools_settings_title"),
@@ -709,6 +738,7 @@ end
 
 return function()
     local iter = import("iterable")
+    local regedit = import("regedit")
 
     local settings = get_settings()
 
@@ -850,6 +880,13 @@ return function()
                 if not launch_info then
                     return nil
                 end
+
+                -- Synchronize FPS limit settings before game launch.
+                regedit(
+                    lua_proton.prefix.path,
+                    variant.edition,
+                    tonumber(settings.get_property("graphics.fps_limit")) or 60
+                )
 
                 -- Wrap game launch command with steam-run for NixOS hosts.
                 local nixos_wrapper = import("nixos-command-wrapper")

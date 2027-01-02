@@ -7,6 +7,7 @@
         "lua-proton": "http://127.0.0.1:8080/packages/lua-proton/v0/package.json",
         "sophon-tools": "http://127.0.0.1:8080/packages/sophon-tools/v0/package.json",
         "nixos-command-wrapper": "http://127.0.0.1:8080/packages/nixos-command-wrapper/v0/nixos-command-wrapper.luau",
+        "regedit": "regedit.luau",
         "locales-src": "locales.toml"
     },
     "outputs": {
