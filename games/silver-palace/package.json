@@ -10,7 +10,8 @@
         "crypto": "crypto.luau",
         "shmlaunch-src": {
             "uri": "shmlaunch.exe",
-            "hash": "8orpeielv1m57s1mfovll1m2g8"
+            "format": "file",
+            "hash": "42qa35lgvy6vq56v7qsm4rfds6"
         }
     },
     "outputs": {

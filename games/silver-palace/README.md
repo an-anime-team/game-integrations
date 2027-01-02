@@ -4,8 +4,8 @@ The integration downloads, verifies, updates and launches the game directly
 through the Silver Palace / Elementa launch API. It does not need the official
 launcher or the game client before installation.
 
-The game package is a split ZIP archive downloaded from the CDN. Files are
-verified with MD5 and extracted from 7zip archives. 
+The game package is a multipart 7z archive downloaded from the CDN in chunks.
+Chunks are verified with MD5 and extracted with 7zip support.
 The game is launched inside a Proton prefix created by lua-proton with the
 launcher handoff (`-Key` plus the shared-memory JSON).
 
