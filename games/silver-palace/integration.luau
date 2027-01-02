@@ -1,4 +1,4 @@
--- Silver Palace (Global) integration v0.2.0
+-- Silver Palace (Global) integration v0.2.1
 -- SPDX-License-Identifier: GPL-3.0-or-later
 
 type GameVariant = {
@@ -248,7 +248,15 @@ local function lys_post(path_part: string, body: any, extra_headers: { [string]:
     error(`silver palace API request failed: {last_error or "unknown error"}`)
 end
 
+local game_data_cache: { [string]: any } = {}
+
 local function get_game_data(base_version: string): any
+    local cached = game_data_cache[base_version]
+
+    if cached then
+        return cached
+    end
+
     local outer, data = lys_post("/api/v2/launch/getGameDataV7", {
         appId = "silver",
         baseVersion = base_version,
@@ -269,6 +277,8 @@ local function get_game_data(base_version: string): any
     if not data then
         error("silver palace getGameDataV7 returned no data")
     end
+
+    game_data_cache[base_version] = data
 
     return data
 end
@@ -313,7 +323,7 @@ end
 ----------------------------- download -----------------------------
 
 local DEFAULT_MAX_PARALLEL_DOWNLOADS = 4
-local DEFAULT_MAX_PARALLEL_VERIFICATIONS = 4
+local DEFAULT_MAX_PARALLEL_VERIFICATIONS = 8
 
 local function download_chunks(
     chunks: { any },
@@ -361,35 +371,48 @@ local function download_chunks(
         end
     end
 
-    start_next()
-
-    while #active > 0 do
-        local active_size = 0
-
-        for i = #active, 1, -1 do
-            local item = active[i]
-            local progress = downloader.progress(item.task)
-
-            if progress.finished then
-                downloader.wait(item.task)
-                completed_size += tonumber(item.chunk.size) or progress.current or 0
-
-                table.remove(active, i)
-
-                updater(progress_updater("downloading_progress_gb", completed_size, total_size))
-            else
-                active_size += progress.current or 0
-            end
-        end
-
+    local ok, err = pcall(function()
         start_next()
 
-        if #active > 0 then
-            local current = completed_size + active_size
+        while #active > 0 do
+            local active_size = 0
 
-            updater(progress_updater("downloading_progress_gb", current, total_size))
-            task.sleep(250):await()
+            for i = #active, 1, -1 do
+                local item = active[i]
+                local progress = downloader.progress(item.task)
+
+                if progress.finished then
+                    downloader.wait(item.task)
+                    completed_size += tonumber(item.chunk.size) or progress.current or 0
+
+                    table.remove(active, i)
+
+                    updater(progress_updater("downloading_progress_gb", completed_size, total_size))
+                else
+                    active_size += progress.current or 0
+                end
+            end
+
+            start_next()
+
+            if #active > 0 then
+                local current = completed_size + active_size
+
+                updater(progress_updater("downloading_progress_gb", current, total_size))
+                task.sleep(250):await()
+            end
         end
+    end)
+
+    if not ok then
+        for _, item in ipairs(active) do
+            pcall(downloader.abort, item.task)
+        end
+
+        table.clear(active)
+        pcall(downloader.close, downloader_handle)
+
+        error(err)
     end
 
     downloader.close(downloader_handle)
@@ -487,11 +510,15 @@ local function extract_chunks(chunks: { any }, target_dir: string, updater: any)
 
     local first_chunk_path = path.join(target_dir, chunks[1].file_name)
     local archive_handle = archive.open(first_chunk_path, "7z")
-    local extracted = archive.extract(archive_handle, GAME_DIR, function(current: number, total: number)
+    local ok, extracted = pcall(archive.extract, archive_handle, GAME_DIR, function(current: number, total: number)
         updater(progress_updater("extracting_progress_gb", current, total))
     end)
 
     archive.close(archive_handle)
+
+    if not ok then
+        error(extracted)
+    end
 
     if not extracted then
         error("failed to extract silver palace archive")
@@ -645,16 +672,41 @@ end
 
 ----------------------------- launch handoff -----------------------------
 
+local function file_blake3(file_path: string): string?
+    local ok, digest = pcall(function()
+        return hash.digitize_file("blake3", file_path):await()
+    end)
+
+    if not ok or not digest then
+        return nil
+    end
+
+    return str.encode("hex", digest)
+end
+
 local function write_shmlaunch()
-    if fs.exists(SHMLAUNCH_PATH) then
+    local source = import("shmlaunch-src")
+    local expected = file_blake3(source)
+
+    if expected and fs.exists(SHMLAUNCH_PATH) and file_blake3(SHMLAUNCH_PATH) == expected then
         return
     end
 
     ensure_dir(DATA_DIR)
 
-    local source = import("shmlaunch-src")
+    local tmp_path = SHMLAUNCH_PATH .. ".tmp"
 
-    fs.copy(source, SHMLAUNCH_PATH):await()
+    if fs.exists(tmp_path) then
+        fs.remove_file(tmp_path):await()
+    end
+
+    fs.copy(source, tmp_path):await()
+
+    if fs.exists(SHMLAUNCH_PATH) then
+        fs.remove_file(SHMLAUNCH_PATH):await()
+    end
+
+    fs.move(tmp_path, SHMLAUNCH_PATH):await()
 end
 
 local function build_launch_info(proton: any, installed_version: string)
@@ -682,6 +734,7 @@ local function build_launch_info(proton: any, installed_version: string)
     write_shmlaunch()
 
     local extra_args = {}
+    local pending_update_time: number? = nil
     local launch_params = data.launchGameParams
 
     if launch_params then
@@ -709,8 +762,7 @@ local function build_launch_info(proton: any, installed_version: string)
                     table.insert(extra_args, arg)
                 end
 
-                ensure_dir(DATA_DIR)
-                fs.write_file(ONE_TIME_PARAMS_FILE, tostring(update_time)):await()
+                pending_update_time = update_time
             end
         end
     end
@@ -722,20 +774,25 @@ local function build_launch_info(proton: any, installed_version: string)
     -- Point G: to DATA_DIR in the wine prefix
     local dosdevices_dir = path.join(proton.prefix.path, "pfx", "dosdevices")
 
-    if fs.exists(dosdevices_dir) then
-        local link_path = path.join(dosdevices_dir, "g:")
+    if not fs.exists(dosdevices_dir) then
+        error(`silver palace: wine prefix dosdevices directory is missing: {dosdevices_dir}`)
+    end
 
-        if fs.symlink then
-            local meta_ok, metadata = pcall(fs.metadata, link_path)
+    local link_path = path.join(dosdevices_dir, "g:")
+    local meta_ok, metadata = pcall(fs.metadata, link_path)
 
-            if meta_ok and metadata and metadata.type == "symlink" then
-                fs.remove_file(link_path):await()
-            end
-
-            fs.symlink(link_path, DATA_DIR):await()
-        else
-            process.exec("ln", { "-sfn", DATA_DIR, link_path }):await()
+    if meta_ok and metadata then
+        if metadata.type ~= "symlink" then
+            error(`silver palace: wine drive path exists and is not a symlink: {link_path}`)
         end
+
+        fs.remove_file(link_path):await()
+    end
+
+    if fs.symlink then
+        fs.symlink(link_path, DATA_DIR):await()
+    else
+        process.exec("ln", { "-sfn", DATA_DIR, link_path }):await()
     end
 
     local windows_game_dir = unix_to_wine_path(GAME_DIR)
@@ -781,9 +838,17 @@ local function build_launch_info(proton: any, installed_version: string)
     local vbs_lines = {
         'Set shell = CreateObject("WScript.Shell")',
         'shell.CurrentDirectory = "' .. windows_game_dir .. '"',
-        'shell.Run "' .. vbs_command .. '", 0, True',
-        ""
+        'shell.Run "' .. vbs_command .. '", 0, True'
     }
+
+    if pending_update_time then
+        table.insert(vbs_lines, 'Set flag_fso = CreateObject("Scripting.FileSystemObject")')
+        table.insert(vbs_lines, 'Set flag_file = flag_fso.CreateTextFile("G:\\one_time_launch_flag", True)')
+        table.insert(vbs_lines, 'flag_file.Write "' .. tostring(pending_update_time) .. '"')
+        table.insert(vbs_lines, "flag_file.Close")
+    end
+
+    table.insert(vbs_lines, "")
 
     ensure_dir(DATA_DIR)
     fs.write_file(LAUNCH_VBS_PATH, str.to_bytes(table.concat(vbs_lines, "\r\n"))):await()
@@ -827,7 +892,7 @@ return function()
                                 name = "max_parallel_downloads",
                                 title = i18n("downloader_settings_max_parallel_downloads_title"),
                                 description = i18n("downloader_settings_max_parallel_downloads_description"),
-                                reactivity = "none",
+                                reactivity = "relaxed",
                                 entry = {
                                     format = "number",
                                     min = 1,
@@ -840,7 +905,7 @@ return function()
                                 name = "max_parallel_verifications",
                                 title = i18n("downloader_settings_max_parallel_verifications_title"),
                                 description = i18n("downloader_settings_max_parallel_verifications_description"),
-                                reactivity = "none",
+                                reactivity = "relaxed",
                                 entry = {
                                     format = "number",
                                     min = 1,
@@ -889,14 +954,6 @@ return function()
                 end
             end,
 
-            get_status = function(variant: GameVariant): string
-                if not is_game_installed() then
-                    return "not-installed"
-                end
-
-                return "installed"
-            end,
-
             get_launch_info = function(variant: GameVariant): any
                 local installed_version = read_installed_version()
 
@@ -925,7 +982,7 @@ return function()
                 )
 
                 local max_parallel_verifications = tonumber(
-                    settings.get_property("verifier.max_parallel_verifications")
+                    settings.get_property("downloader.max_parallel_verifications")
                 )
 
                 local ok, pipeline = pcall(
@@ -936,9 +993,10 @@ return function()
                 )
 
                 if not ok then
-                    dbg("silver palace: failed to get actions pipeline", pipeline)
+                    local message = `silver palace: failed to get actions pipeline: {pipeline}`
 
-                    return nil
+                    dbg(message)
+                    error(message)
                 end
 
                 return pipeline
@@ -984,6 +1042,16 @@ return function()
                 if component == "game" then
                     if fs.exists(GAME_DIR) then
                         fs.remove_dir(GAME_DIR):await()
+                    end
+
+                    if fs.exists(ONE_TIME_PARAMS_FILE) then
+                        fs.remove_file(ONE_TIME_PARAMS_FILE):await()
+                    end
+
+                    local temp_root = path.join(path.temp_dir(), "silver_palace")
+
+                    if fs.exists(temp_root) then
+                        fs.remove_dir(temp_root):await()
                     end
                 else
                     proton.components.uninstall(variant, component, updater)
