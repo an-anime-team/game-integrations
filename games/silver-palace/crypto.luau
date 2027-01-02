@@ -13,7 +13,8 @@
 --
 -- When the launcher provides the crypto API (`crypto.encrypt`/`crypto.decrypt`,
 -- `crypto.shared_secret`) and `hash.hmac`, AES-CBC, AES-256-GCM, HMAC-SHA256
--- and P-256 ECDH use those native functions.
+-- and P-256 ECDH use those native functions. Random bytes are derived from
+-- native P-256 private key generation when it is available.
 
 local M = {}
 
@@ -85,24 +86,14 @@ local function xor_bytes(a, b)
     return string.char(table.unpack(result))
 end
 
-local function random_bytes(length)
-    local t = {}
-
-    for _ = 1, length do
-        table.insert(t, string.char(math.random(0, 255)))
-    end
-
-    return table.concat(t)
-end
-
-local seeded = false
+local random_seeded = false
 
 local function ensure_seed()
-    if seeded then
+    if random_seeded then
         return
     end
 
-    seeded = true
+    random_seeded = true
 
     local addr = string.match(tostring({}), "0x(%x+)")
     local entropy = tonumber(addr or "0", 16) or 0
@@ -115,9 +106,81 @@ local function ensure_seed()
     math.randomseed(seed)
 end
 
-local function uuid4()
+local function native_random_bytes(length: number): string?
+    if type(crypto) ~= "table" or crypto.private_key == nil then
+        return nil
+    end
+
+    local out = {}
+    local remaining = length
+
+    while remaining > 0 do
+        local ok, key = pcall(crypto.private_key, "p256")
+
+        if not ok or not key or #key == 0 then
+            return nil
+        end
+
+        local hash_ok, digest = pcall(function()
+            return str.from_bytes(hash.digitize("sha2-256", key))
+        end)
+
+        if not hash_ok or not digest or #digest == 0 then
+            return nil
+        end
+
+        local chunk = digest
+
+        while remaining > 0 and #chunk > 0 do
+            local take = math.min(remaining, #chunk)
+
+            table.insert(out, chunk:sub(1, take))
+            remaining -= take
+
+            if remaining > 0 then
+                local next_ok, next_digest = pcall(function()
+                    return str.from_bytes(hash.digitize("sha2-256", chunk))
+                end)
+
+                if not next_ok or not next_digest or #next_digest == 0 then
+                    return nil
+                end
+
+                chunk = next_digest
+            end
+        end
+    end
+
+    if remaining ~= 0 then
+        return nil
+    end
+
+    return table.concat(out)
+end
+
+local function random_bytes(length)
+    if length <= 0 then
+        return ""
+    end
+
+    local native = native_random_bytes(length)
+
+    if native then
+        return native
+    end
+
     ensure_seed()
 
+    local t = {}
+
+    for _ = 1, length do
+        table.insert(t, string.char(math.random(0, 255)))
+    end
+
+    return table.concat(t)
+end
+
+local function uuid4()
     local b = { string.byte(random_bytes(16), 1, 16) }
 
     b[7] = (b[7] % 16) + 64
@@ -131,8 +194,6 @@ local function uuid4()
 end
 
 local function random_u32()
-    ensure_seed()
-
     local a, b, c, d = string.byte(random_bytes(4), 1, 4)
 
     return ((a * 256 + b) * 256 + c) * 256 + d
@@ -1112,8 +1173,6 @@ local function scalar_is_zero(limbs)
 end
 
 local function random_scalar()
-    ensure_seed()
-
     while true do
         local bytes = random_bytes(32)
         local limbs = scalar_from_bytes(bytes)
@@ -1182,8 +1241,6 @@ function M.hmac_sha256_hex(key, message)
 end
 
 function M.random_bytes(length)
-    ensure_seed()
-
     return random_bytes(length)
 end
 
@@ -1242,13 +1299,22 @@ function M.new_lys_session(service, server_pub_b64)
     local shared_x = nil
 
     if native_ecdh then
-        local private_key = native_ecdh.private_key("p256")
-        local public_key = native_ecdh.public_key(private_key, "p256")
-        local shared_secret = native_ecdh.shared_secret(private_key, server_pub, "p256")
+        local ok, native_public_b64, native_shared = pcall(function()
+            local private_key = native_ecdh.private_key("p256")
+            local public_key = native_ecdh.public_key(private_key, "p256")
+            local shared_secret = native_ecdh.shared_secret(private_key, server_pub, "p256")
 
-        if shared_secret then
-            client_pub_b64 = str.encode("base64", str.from_bytes(public_key))
-            shared_x = str.from_bytes(shared_secret)
+            if not shared_secret then
+                return nil, nil
+            end
+
+            return str.encode("base64", str.from_bytes(public_key)),
+                str.from_bytes(shared_secret)
+        end)
+
+        if ok and native_public_b64 and native_shared then
+            client_pub_b64 = native_public_b64
+            shared_x = native_shared
         end
     end
 

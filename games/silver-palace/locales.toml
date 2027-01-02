@@ -18,10 +18,6 @@ ru = "Проверка файлов игры"
 en = "Silver Palace is not installed. Click to install"
 ru = "Silver Palace не установлена. Нажмите для установки"
 
-[game_outdated]
-en = "Silver Palace needs an update. Click to update"
-ru = "Silver Palace требует обновления. Нажмите для обновления"
-
 # ----------------------------- Settings -----------------------------
 
 [downloader_settings_title]
