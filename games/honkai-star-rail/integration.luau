@@ -96,6 +96,7 @@ local function get_settings()
                         {
                             name = "fps_limit",
                             title = i18n("graphics_settings_fps_limit_title"),
+                            description = i18n("graphics_settings_fps_limit_description"),
                             reactivity = "none",
                             entry = {
                                 format = "selector",

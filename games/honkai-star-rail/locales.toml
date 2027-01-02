@@ -34,6 +34,10 @@ ru = "Графика"
 en = "FPS limit"
 ru = "Ограничение FPS"
 
+[graphics_settings_fps_limit_description]
+en = "Game settings may show wrong value if 120 FPS selected."
+ru = "Настройки игры могут отображать неверное значение если выбрано 120 FPS."
+
 [sophon_tools_settings_title]
 en = "Game downloader"
 ru = "Загрузчик игры"
