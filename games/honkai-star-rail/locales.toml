@@ -26,6 +26,14 @@ zh = "缓存大小"
 
 # ----------------------------- settings -----------------------------
 
+[graphics_settings_title]
+en = "Graphics"
+ru = "Графика"
+
+[graphics_settings_fps_limit_title]
+en = "FPS limit"
+ru = "Ограничение FPS"
+
 [sophon_tools_settings_title]
 en = "Game downloader"
 ru = "Загрузчик игры"
